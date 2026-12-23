@@ -1,0 +1,18 @@
+/* rev22: CategoryBand */
+.band{position:relative;margin:0 calc(50% - 50vw) 112px;width:100vw;background:var(--bg);color:var(--ink);min-height:230px;display:grid;align-items:center;border-radius:0 0 44px 44px;overflow:visible}
+.inner{position:relative;z-index:2;padding-block:44px}
+.kicker{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;opacity:.9}
+.kicker span{color:var(--acc)}
+.title{margin:0;font-family:var(--font-heading),sans-serif;font-weight:800;text-transform:uppercase;line-height:.9;font-size:clamp(3rem,7vw,6.2rem);letter-spacing:-.01em}
+.big{position:absolute;left:50%;bottom:-.12em;translate:-50% 0;font-family:var(--font-heading),sans-serif;font-weight:800;font-size:clamp(8rem,20vw,19rem);line-height:.8;color:transparent;-webkit-text-stroke:2px currentColor;opacity:.14;pointer-events:none}
+.dish{position:absolute;z-index:3;right:max(4vw,calc((100vw - 1240px)/2 + 40px));bottom:-84px;width:clamp(210px,24vw,340px);filter:drop-shadow(0 26px 30px rgb(0 0 0 / .32));pointer-events:none;will-change:transform}
+.dish img,.garnish img{display:block;width:100%;height:auto}
+.garnish{position:absolute;z-index:3;right:max(24vw,calc((100vw - 1240px)/2 + 340px));top:18%;width:clamp(70px,7vw,110px);filter:drop-shadow(0 12px 14px rgb(0 0 0 / .28));pointer-events:none;will-change:transform}
+@media(max-width:899px){
+ .band{min-height:170px;margin-bottom:84px;border-radius:0 0 30px 30px}
+ .inner{padding-block:30px}
+ .dish{width:clamp(130px,38vw,190px);right:2vw;bottom:-60px}
+ .garnish{right:36vw;top:10%;width:54px}
+ .title{font-size:clamp(2.6rem,12vw,4rem);max-width:60%}
+}
+/* /rev22 */

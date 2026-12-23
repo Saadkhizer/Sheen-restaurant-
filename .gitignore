@@ -61,6 +61,8 @@ playwright/.cache/
 *.log
 *.tmp
 *.bak
+# rev24: numbered backups such as MenuExplorer.jsx.bak-rev22
+*.bak-*
 Thumbs.db
 .env
 .env.*

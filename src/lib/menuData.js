@@ -157,8 +157,7 @@ export const LOCAL_MENU = [
         id: "teen-batta-sheen",
         slug: "teen-batta-sheen",
         name: "Teen Batta Sheen",
-        description:
-          "1 Formal, 1 KF and 1 AF Sheen with 3 fries and 3 drinks",
+        description: "1 Formal, 1 KF and 1 AF Sheen with 3 fries and 3 drinks",
         price_paisa: 355500,
         image_url: null,
         is_popular: false,

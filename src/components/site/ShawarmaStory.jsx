@@ -112,13 +112,27 @@ function Ingredient({ p, item, i }) {
   // arrive → stay bright while it is the one being talked about → settle dimmer → gather
   const oIn = last
     ? mono([t0 - 0.01, t0 + 0.03, g0, g1 - 0.01, g1])
-    : mono([t0 - 0.01, t0 + 0.03, t0 + T.step, t0 + T.step + 0.03, g0, g1 - 0.01, g1]);
+    : mono([
+        t0 - 0.01,
+        t0 + 0.03,
+        t0 + T.step,
+        t0 + T.step + 0.03,
+        g0,
+        g1 - 0.01,
+        g1,
+      ]);
   const oOut = last ? [0, 1, 1, 1, 0] : [0, 1, 1, 0.7, 0.7, 0.7, 0];
   const opacity = useTransform(p, oIn, oOut);
   // gentle depth drift while the camera moves (each ingredient at its own depth)
-  const drift = useTransform(p, mono([T.food, T.gather[0]]), [0, (i % 2 ? 1 : -1) * (10 + i * 4)]);
+  const drift = useTransform(p, mono([T.food, T.gather[0]]), [
+    0,
+    (i % 2 ? 1 : -1) * (10 + i * 4),
+  ]);
   const x = useTransform(pull, (v) => `${item.x * v}%`);
-  const y = useTransform([pull, drift], ([v, d]) => `calc(${item.y * v}% + ${d * v}px)`);
+  const y = useTransform(
+    [pull, drift],
+    ([v, d]) => `calc(${item.y * v}% + ${d * v}px)`,
+  );
   const scale = useTransform(p, stops, [0.3, 1, 1, 0.3]);
   const rotate = useTransform(p, stops, [-70 * dir, 0, 0, 200 * dir]);
   const ring = useTransform(
@@ -128,11 +142,20 @@ function Ingredient({ p, item, i }) {
   );
   const ringFade = useTransform(p, [T.gather[0] - 0.02, T.gather[0]], [1, 0]);
   const ringO = useTransform([ring, ringFade], ([a, b]) => a * b);
-  const trailO = useTransform(p, mono([t0, t0 + 0.05, g0, g1]), [0, 0.55, 0.55, 0]);
+  const trailO = useTransform(
+    p,
+    mono([t0, t0 + 0.05, g0, g1]),
+    [0, 0.55, 0.55, 0],
+  );
   return (
     <>
       {/* dotted trail from the centre to this ingredient (% of the same box the slot uses) */}
-      <svg className={s.layer} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <svg
+        className={s.layer}
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
         <motion.line
           x1="50"
           y1="50"
@@ -173,10 +196,22 @@ function Ingredient({ p, item, i }) {
 // rev12: the numbered ingredient list on the left — ticks along as you scroll
 function TrackerItem({ p, item, i }) {
   const t0 = T.food + i * T.step;
-  const opacity = useTransform(p, mono([t0 - 0.01, t0 + 0.02, t0 + T.step, t0 + T.step + 0.03]), [0.28, 1, 1, 0.62]);
+  const opacity = useTransform(
+    p,
+    mono([t0 - 0.01, t0 + 0.02, t0 + T.step, t0 + T.step + 0.03]),
+    [0.28, 1, 1, 0.62],
+  );
   const x = useTransform(p, mono([t0 - 0.01, t0 + 0.03]), [-10, 0]);
-  const tick = useTransform(p, mono([t0 + T.step - 0.005, t0 + T.step + 0.02]), [0, 1]);
-  const dot = useTransform(p, mono([t0, t0 + 0.02, t0 + T.step, t0 + T.step + 0.02]), [0.35, 1, 1, 0]);
+  const tick = useTransform(
+    p,
+    mono([t0 + T.step - 0.005, t0 + T.step + 0.02]),
+    [0, 1],
+  );
+  const dot = useTransform(
+    p,
+    mono([t0, t0 + 0.02, t0 + T.step, t0 + T.step + 0.02]),
+    [0.35, 1, 1, 0],
+  );
   return (
     <motion.li style={{ opacity, x }}>
       <span className={s.trackNum}>{String(i + 1).padStart(2, "0")}</span>
@@ -243,8 +278,16 @@ export default function ShawarmaStory({ price }) {
   const foodEyebrowO = useTransform(p, [0.38, 0.44, 0.78, 0.82], [0, 1, 1, 0]);
   // rev12: the whole wrap shows first, DISMANTLES (fades as its ingredients fly out),
   // stays gone while the ingredients are shown, then RE-FORMS at the merge
-  const wrapO = useTransform(p, [0.36, 0.41, 0.43, 0.5, 0.86, 0.92], [0, 1, 1, 0, 0, 1]);
-  const wrapScale = useTransform(p, [0.36, 0.43, 0.5, 0.86, 0.92], [0.88, 1, 1.07, 0.7, 1]);
+  const wrapO = useTransform(
+    p,
+    [0.36, 0.41, 0.43, 0.5, 0.86, 0.92],
+    [0, 1, 1, 0, 0, 1],
+  );
+  const wrapScale = useTransform(
+    p,
+    [0.36, 0.43, 0.5, 0.86, 0.92],
+    [0.88, 1, 1.07, 0.7, 1],
+  );
   const wrapRot = useTransform(p, [0.43, 0.5, 0.86, 0.92], [0, -4, 6, 0]);
   // rev12: "camera" — a slow 3D tilt + push-in over the whole composition
   const camRotY = useTransform(p, [0.42, 0.62, 0.8, 0.88], [-10, 8, 0, 0]);

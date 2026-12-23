@@ -10,7 +10,10 @@
  * Returns `fallback` on timeout or failure rather than throwing, so callers
  * render an empty or logged-out state instead of a crash.
  */
-export async function withTimeout(promise, { ms = 5000, fallback = null, label = "query" } = {}) {
+export async function withTimeout(
+  promise,
+  { ms = 5000, fallback = null, label = "query" } = {},
+) {
   let timer;
 
   try {
@@ -19,7 +22,7 @@ export async function withTimeout(promise, { ms = 5000, fallback = null, label =
       new Promise((_, reject) => {
         timer = setTimeout(
           () => reject(new Error(`${label} timed out after ${ms}ms`)),
-          ms
+          ms,
         );
       }),
     ]);

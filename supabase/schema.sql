@@ -160,6 +160,21 @@ create policy "signed-in users read their own order items"
 -- ===================================================================
 -- GRANTS -- the step that is easy to miss and fails loudly when missed.
 -- ===================================================================
+-- rev24: Supabase gives anon and authenticated EVERY privilege on new tables in
+-- public by default, so without this block row level security is the only thing
+-- between the browser key and the orders table. Take everything away first, then
+-- grant back only the reads below. On an existing project this section (down to
+-- "VERIFY") can be run again on its own.
+revoke all on all tables    in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+revoke all on all functions in schema public from public, anon, authenticated;
+alter default privileges in schema public revoke all on tables    from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke all on functions from anon, authenticated;
+alter default privileges revoke execute on functions from public;
+alter function public.touch_updated_at() set search_path = '';
+-- /rev24
+
 grant usage on schema public to anon, authenticated;
 
 grant select on public.menu_categories to anon, authenticated;

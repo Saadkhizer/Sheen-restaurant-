@@ -70,6 +70,7 @@ Root/page metadata, metadataBase configuration, Open Graph/Twitter image, matchi
 ## 15. Packages
 
 Added dev dependencies:
+
 - `@fontsource/barlow-condensed@5.3.0`
 - `@fontsource-variable/dm-sans@5.3.0`
 - `@playwright/test@1.63.0`
@@ -98,13 +99,13 @@ A made-up receipt URL will intentionally show the missing-receipt state. Start a
 
 ## 19. Three-minute meeting sequence
 
-| Time | Demonstration |
-|---|---|
-| 0:00–0:30 | Homepage hero, desktop pointer depth, quick scroll to Sheen picks and deals. |
-| 0:30–1:10 | Search the menu, open Formal Sheen, select size/cheese and quantity two; show the live total. |
-| 1:10–1:35 | Review the bag and extras; open checkout and switch delivery/takeaway. |
-| 1:35–2:10 | Enter sample details and open the WhatsApp preview; explain that the owner supplies the verified number. |
-| 2:10–2:35 | Prepare the demo receipt and advance the clearly simulated status preview. |
+| Time      | Demonstration                                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:30 | Homepage hero, desktop pointer depth, quick scroll to Sheen picks and deals.                                          |
+| 0:30–1:10 | Search the menu, open Formal Sheen, select size/cheese and quantity two; show the live total.                         |
+| 1:10–1:35 | Review the bag and extras; open checkout and switch delivery/takeaway.                                                |
+| 1:35–2:10 | Enter sample details and open the WhatsApp preview; explain that the owner supplies the verified number.              |
+| 2:10–2:35 | Prepare the demo receipt and advance the clearly simulated status preview.                                            |
 | 2:35–3:00 | Show the phone-sized navigation/menu and location section; ask the owner to confirm content and ordering preferences. |
 
 ## 20. Verification actually completed
@@ -122,7 +123,6 @@ A made-up receipt URL will intentionally show the missing-receipt state. Start a
 - Desktop/tablet/mobile screenshots were visually inspected. Artifacts and machine-readable results are in ignored `test-results/`.
 - `git diff --check` passed. Windows line-ending notices are informational.
 - Not tested: physical iOS/Android devices, Safari/Firefox, screen readers, live Supabase order writes, real payments, real WhatsApp sending, deployed-domain behavior or Lighthouse performance scoring.
-
 
 ## FILES CHANGED (30)
 

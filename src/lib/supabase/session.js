@@ -15,6 +15,15 @@ const AUTH_TIMEOUT_MS = 5000;
 export async function updateSession(request) {
   let response = NextResponse.next({ request });
 
+  /* rev24: without real Supabase settings createServerClient throws, which
+     turned /admin and /login into a 500 page. Nobody is signed in instead. */
+  if (
+    !URL.canParse(process.env.NEXT_PUBLIC_SUPABASE_URL || "") ||
+    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  )
+    return { response, user: null };
+  /* /rev24 */
+
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
@@ -25,15 +34,15 @@ export async function updateSession(request) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
+            request.cookies.set(name, value),
           );
           response = NextResponse.next({ request });
           cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
+            response.cookies.set(name, value, options),
           );
         },
       },
-    }
+    },
   );
 
   // IMPORTANT: getUser() revalidates the token. Do not insert logic between
@@ -48,7 +57,10 @@ export async function updateSession(request) {
     const result = await Promise.race([
       supabase.auth.getUser(),
       new Promise((_, reject) =>
-        setTimeout(() => reject(new Error("Supabase auth timed out")), AUTH_TIMEOUT_MS)
+        setTimeout(
+          () => reject(new Error("Supabase auth timed out")),
+          AUTH_TIMEOUT_MS,
+        ),
       ),
     ]);
     user = result?.data?.user ?? null;

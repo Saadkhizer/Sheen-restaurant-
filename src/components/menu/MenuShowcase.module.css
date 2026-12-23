@@ -1,0 +1,56 @@
+/* rev21: MenuShowcase v2 — colour-block stage, Sheen palette, cut-out dishes */
+.wrap{position:relative;background:#073f3b}
+.sticky{position:sticky;top:var(--header-height,88px);height:calc(100svh - var(--header-height,88px));min-height:560px;overflow:hidden;background:#073f3b}
+.scene{position:absolute;inset:0;background:var(--A);will-change:clip-path;
+ --ink:var(--inkD);--acc:var(--accD);--btn:var(--btnD);color:var(--ink)}
+/* the second colour block: lower-right on desktop, lower band on phones */
+.blockB{position:absolute;left:46%;right:0;top:42%;bottom:0;background:var(--B);border-top-left-radius:44px}
+.dishBox{position:absolute;left:67%;top:42%;width:var(--dw);aspect-ratio:var(--ratio);translate:-50% -50%;will-change:transform;filter:drop-shadow(0 34px 40px rgb(0 0 0 / .35))}
+.dish{display:block;width:100%;height:100%;object-fit:contain}
+.gOuter{position:absolute;left:var(--l);top:var(--t);width:var(--w);translate:-50% -50%;pointer-events:none}
+.garnish{display:block;width:100%;height:auto;animation:menuBob 5.5s ease-in-out infinite;filter:drop-shadow(0 14px 16px rgb(0 0 0 / .3))}
+@keyframes menuBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-12px) rotate(5deg)}}
+.ring{position:absolute;right:clamp(16px,5vw,80px);top:clamp(70px,13%,120px);width:clamp(96px,10vw,140px);height:auto;color:var(--acc);pointer-events:none}
+.copyOuter{position:absolute;inset:0;display:grid;align-items:center;pointer-events:none}
+.copy{max-width:520px;pointer-events:auto}
+.kicker{margin:0 0 14px;font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;opacity:.9}
+.kicker span{color:var(--acc)}
+.name{margin:0;font-family:var(--font-heading),sans-serif;font-weight:800;text-transform:uppercase;line-height:.88;font-size:clamp(3.2rem,7.4vw,7rem);letter-spacing:-.01em}
+.name span{display:inline}
+.accent{color:var(--acc);display:block}
+.desc{margin:18px 0 0;max-width:410px;font-size:clamp(15px,1.3vw,17px);line-height:1.6;opacity:.92}
+.chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:20px 0 0;max-width:440px}
+.chips li{border:1.5px solid currentColor;border-radius:999px;padding:6px 14px;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-top:26px}
+.price{font-family:var(--font-heading),sans-serif;font-size:clamp(2rem,3.4vw,2.9rem);line-height:1;color:var(--acc);font-variant-numeric:tabular-nums;border-top:1.5px solid currentColor;padding-top:10px;min-width:9ch}
+.cta{background:var(--btn,var(--btnD));color:#fff8ef;border-radius:999px;padding:14px 26px}
+.cta:hover{filter:brightness(1.12);transform:translateY(-2px);box-shadow:0 14px 30px rgb(0 0 0 / .25)}
+.big{position:absolute;right:clamp(14px,3vw,48px);bottom:clamp(22px,5vh,60px);font-family:var(--font-heading),sans-serif;font-weight:800;font-size:clamp(7rem,16vw,15rem);line-height:.8;color:transparent;-webkit-text-stroke:2px rgb(255 248 239 / .35);pointer-events:none}
+.hud{position:absolute;z-index:60;left:0;right:0;top:clamp(14px,2.6vh,26px);display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;}
+.hud i{display:inline-block;width:22px;height:1.5px;background:currentColor;vertical-align:middle;margin:0 8px}
+.rail{position:absolute;z-index:60;left:0;right:0;bottom:0;height:4px;background:rgb(127 127 127 / .3)}
+.rail span{display:block;height:100%}
+
+@media(max-width:899px){
+ .scene{--ink:var(--inkM);--acc:var(--accM);--btn:var(--btnM)}
+ .blockB{left:0;top:34%;border-top-left-radius:34px;border-top-right-radius:34px}
+ .dishBox{left:50%;top:27%;width:min(84vw,430px)}
+ .gOuter{left:var(--ml);top:var(--mt);width:calc(var(--w) * .55)}
+ .ring{display:none}
+ .copyOuter{align-items:end}
+ .copy{padding-bottom:calc(112px + env(safe-area-inset-bottom));max-width:none}
+ .name{font-size:clamp(2.7rem,14vw,4.4rem)}
+ .desc{font-size:14.5px;margin-top:10px}
+ .chips{margin-top:12px;gap:6px}
+ .chips li{font-size:10.5px;padding:5px 10px}
+ .row{margin-top:14px}
+ .big{display:none}
+ .hud{font-size:10px;letter-spacing:.12em}
+ .rail{bottom:calc(86px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.garnish{animation:none}}
+/* reduced motion: stacked cards */
+.static{background:#073f3b}
+.sCard{padding:30px 0 40px}
+.sCard img{display:block;width:min(86vw,520px);margin:0 auto 18px}
+/* /rev21 */

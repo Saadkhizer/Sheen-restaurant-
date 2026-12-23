@@ -25,7 +25,7 @@
  * entirely, and is why these files don't need to be all-intra.
  */
 (function (global) {
-  'use strict';
+  "use strict";
 
   var CSS = `
 @layer sw {
@@ -162,7 +162,9 @@
     return n;
   }
 
-  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function clamp01(v) {
+    return v < 0 ? 0 : v > 1 ? 1 : v;
+  }
 
   /**
    * Remaps time inside a band so the camera settles mid-scene — exactly while the
@@ -172,21 +174,21 @@
   function linger(p, amount) {
     if (!amount) return p;
     var a = Math.min(Math.max(amount, 0), 0.6);
-    return p + a * Math.sin(2 * Math.PI * p) / (2 * Math.PI);
+    return p + (a * Math.sin(2 * Math.PI * p)) / (2 * Math.PI);
   }
 
   function mountScrollWorld(host, cfg) {
-    if (!host) throw new Error('mountScrollWorld: no container');
+    if (!host) throw new Error("mountScrollWorld: no container");
 
-    if (!document.getElementById('sw-style')) {
-      var st = document.createElement('style');
-      st.id = 'sw-style';
+    if (!document.getElementById("sw-style")) {
+      var st = document.createElement("style");
+      st.id = "sw-style";
       st.textContent = CSS;
       document.head.appendChild(st);
     }
 
     var sections = cfg.sections || [];
-    if (!sections.length) throw new Error('mountScrollWorld: no sections');
+    if (!sections.length) throw new Error("mountScrollWorld: no sections");
 
     var connectors = cfg.connectors || [];
     var connectorsMobile = cfg.connectorsMobile || [];
@@ -194,48 +196,50 @@
     var connScroll = cfg.connScroll || 0.9;
     var fadeFrac = cfg.crossfade == null ? 0.08 : cfg.crossfade;
 
-    var isTouch = matchMedia('(pointer: coarse)').matches || innerWidth <= 860;
-    var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var isTouch = matchMedia("(pointer: coarse)").matches || innerWidth <= 860;
+    var reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // ---- build the ordered chain: clip, connector, clip, connector, …
     var chain = [];
     sections.forEach(function (s, i) {
       chain.push({
-        kind: 'section',
+        kind: "section",
         section: i,
         src: (isTouch && s.clipMobile) || s.clip,
         still: (isTouch && s.stillMobile) || s.still,
         bands: s.scroll || diveScroll,
-        linger: s.linger || 0
+        linger: s.linger || 0,
       });
       var c = connectors[i];
       if (i < sections.length - 1 && c) {
         chain.push({
-          kind: 'connector',
+          kind: "connector",
           section: i,
           src: (isTouch && connectorsMobile[i]) || c,
           still: null,
           bands: connScroll,
-          linger: 0
+          linger: 0,
         });
       }
     });
 
-    var totalBands = chain.reduce(function (a, c) { return a + c.bands; }, 0);
+    var totalBands = chain.reduce(function (a, c) {
+      return a + c.bands;
+    }, 0);
 
     // ---- DOM
-    host.classList.add('sw-root');
-    host.innerHTML = '';
-    var spacer = el('div', 'sw-spacer', host);
-    var stage = el('div', 'sw-stage', spacer);
+    host.classList.add("sw-root");
+    host.innerHTML = "";
+    var spacer = el("div", "sw-spacer", host);
+    var stage = el("div", "sw-stage", spacer);
 
     chain.forEach(function (item) {
-      var v = el('video', 'sw-layer', stage);
+      var v = el("video", "sw-layer", stage);
       v.muted = true;
       v.playsInline = true;
-      v.setAttribute('playsinline', '');
-      v.setAttribute('webkit-playsinline', '');
-      v.preload = 'none';
+      v.setAttribute("playsinline", "");
+      v.setAttribute("webkit-playsinline", "");
+      v.preload = "none";
       v.loop = false;
       item.video = v;
       item.loaded = false;
@@ -249,40 +253,42 @@
     // Safari will not render a seeked frame on a video that has never played,
     // so without this the first scene is simply black.
     sections.forEach(function (s, i) {
-      var img = el('img', 'sw-poster', stage);
+      var img = el("img", "sw-poster", stage);
       img.src = (isTouch && s.stillMobile) || s.still;
-      img.alt = '';
-      img.decoding = 'async';
+      img.alt = "";
+      img.decoding = "async";
       s._poster = img;
     });
 
-    el('div', 'sw-scrim', stage);
+    el("div", "sw-scrim", stage);
 
     if (cfg.brand && cfg.brand.name) {
-      el('div', 'sw-brand', stage).textContent = cfg.brand.name;
+      el("div", "sw-brand", stage).textContent = cfg.brand.name;
     }
 
     var copyNodes = sections.map(function (s) {
-      var box = el('div', 'sw-copy', stage);
-      if (s.eyebrow) el('p', 'sw-eyebrow', box).textContent = s.eyebrow;
+      var box = el("div", "sw-copy", stage);
+      if (s.eyebrow) el("p", "sw-eyebrow", box).textContent = s.eyebrow;
       // titleTag lets the first scene carry the page's real <h1> when the
       // flight IS the hero. Everything else stays an <h2> — a page with six
       // <h1>s is worse for search than no cinematic at all.
-      if (s.title) el(s.titleTag || 'h2', 'sw-title', box).innerHTML = s.title;
-      if (s.body) el('p', 'sw-body', box).textContent = s.body;
+      if (s.title) el(s.titleTag || "h2", "sw-title", box).innerHTML = s.title;
+      if (s.body) el("p", "sw-body", box).textContent = s.body;
       if (s.tags && s.tags.length) {
-        var ul = el('ul', 'sw-tags', box);
-        s.tags.forEach(function (t) { el('li', null, ul).textContent = t; });
+        var ul = el("ul", "sw-tags", box);
+        s.tags.forEach(function (t) {
+          el("li", null, ul).textContent = t;
+        });
       }
       // `cta` for one, `ctas` for several — a hero usually needs a primary
       // action and a quieter secondary one beside it.
       var actions = s.ctas || (s.cta ? [s.cta] : []);
       if (actions.length) {
-        var row = el('div', 'sw-ctas', box);
+        var row = el("div", "sw-ctas", box);
         actions.forEach(function (c, i) {
-          var a = el('a', 'sw-cta' + (i ? ' sw-cta--ghost' : ''), row);
+          var a = el("a", "sw-cta" + (i ? " sw-cta--ghost" : ""), row);
           a.textContent = c.label;
-          a.href = c.href || '#';
+          a.href = c.href || "#";
         });
       }
       return box;
@@ -291,20 +297,23 @@
     // A rail of two dots tells the viewer nothing, so it is hidden on the short
     // blocks you get when one flight is split across a page. `rail: false`
     // forces it off regardless.
-    var rail = el('div', 'sw-rail', stage);
-    if (cfg.rail === false || sections.length < 3) rail.style.display = 'none';
+    var rail = el("div", "sw-rail", stage);
+    if (cfg.rail === false || sections.length < 3) rail.style.display = "none";
 
     var dots = sections.map(function (s, i) {
-      var b = el('button', null, rail);
-      b.type = 'button';
-      b.setAttribute('aria-label', s.label || 'Scene ' + (i + 1));
-      b.addEventListener('click', function () {
+      var b = el("button", null, rail);
+      b.type = "button";
+      b.setAttribute("aria-label", s.label || "Scene " + (i + 1));
+      b.addEventListener("click", function () {
         var before = 0;
         for (var k = 0; k < chain.length; k++) {
-          if (chain[k].kind === 'section' && chain[k].section === i) break;
+          if (chain[k].kind === "section" && chain[k].section === i) break;
           before += chain[k].bands;
         }
-        scrollTo({ top: (before / totalBands) * scrollRange() + spacerTop(), behavior: 'smooth' });
+        scrollTo({
+          top: (before / totalBands) * scrollRange() + spacerTop(),
+          behavior: "smooth",
+        });
       });
       return b;
     });
@@ -312,16 +321,22 @@
     // Only the first block on a page should invite a scroll; repeating "Scroll"
     // at every mid-page block reads as a glitch. `hint: false` turns it off,
     // a string replaces the word.
-    var hint = el('div', 'sw-hint', stage);
-    hint.textContent = typeof cfg.hint === 'string' ? cfg.hint : 'Scroll';
-    if (cfg.hint === false) hint.style.display = 'none';
+    var hint = el("div", "sw-hint", stage);
+    hint.textContent = typeof cfg.hint === "string" ? cfg.hint : "Scroll";
+    if (cfg.hint === false) hint.style.display = "none";
 
-    function vh() { return stage.clientHeight || innerHeight; }
-    function spacerTop() { return spacer.offsetTop; }
-    function scrollRange() { return spacer.offsetHeight - vh(); }
+    function vh() {
+      return stage.clientHeight || innerHeight;
+    }
+    function spacerTop() {
+      return spacer.offsetTop;
+    }
+    function scrollRange() {
+      return spacer.offsetHeight - vh();
+    }
 
     function layout() {
-      spacer.style.height = (totalBands * vh() + vh()) + 'px';
+      spacer.style.height = totalBands * vh() + vh() + "px";
     }
     layout();
 
@@ -331,7 +346,7 @@
       item.loaded = true;
       fetch(item.src)
         .then(function (r) {
-          if (!r.ok) throw new Error(r.status + ' ' + item.src);
+          if (!r.ok) throw new Error(r.status + " " + item.src);
           return r.blob();
         })
         .then(function (b) {
@@ -340,28 +355,28 @@
           // band is near. Once the blob is in hand it must flip to "auto": with
           // preload="none" the element never decodes, loadeddata never fires, and
           // the clip stays invisible behind its poster forever.
-          item.video.preload = 'auto';
+          item.video.preload = "auto";
           item.video.src = item.blobUrl;
           item.video.load();
         })
         .catch(function (e) {
           item.loaded = false;
-          console.warn('[scroll-world] clip failed, still remains:', e.message);
+          console.warn("[scroll-world] clip failed, still remains:", e.message);
         });
     }
 
     chain.forEach(function (item) {
       // loadeddata is the primary signal; canplay covers browsers that reach a
       // decodable frame without firing loadeddata for a blob source.
-      ['loadeddata', 'canplay'].forEach(function (ev) {
+      ["loadeddata", "canplay"].forEach(function (ev) {
         item.video.addEventListener(ev, function () {
           item.painted = true;
           var s = sections[item.section];
-          if (s && s._poster) s._poster.classList.remove('is-on');
+          if (s && s._poster) s._poster.classList.remove("is-on");
           if (!raf) raf = requestAnimationFrame(render);
         });
       });
-      item.video.addEventListener('seeked', function () {
+      item.video.addEventListener("seeked", function () {
         item.seeking = false;
         item.painted = true;
         if (item.pending != null) {
@@ -378,11 +393,17 @@
     function seek(item, t) {
       if (!item.video.duration || isNaN(item.video.duration)) return;
       var target = Math.min(Math.max(t, 0), item.video.duration - 0.03);
-      if (item.seeking) { item.pending = target; return; }
+      if (item.seeking) {
+        item.pending = target;
+        return;
+      }
       if (Math.abs(item.video.currentTime - target) < 0.012) return;
       item.seeking = true;
-      try { item.video.currentTime = target; }
-      catch (e) { item.seeking = false; }
+      try {
+        item.video.currentTime = target;
+      } catch (e) {
+        item.seeking = false;
+      }
     }
 
     // iOS: a muted video that has never played won't paint a seeked frame.
@@ -390,17 +411,24 @@
       if (item.primed || reduced) return;
       item.primed = true;
       var p = item.video.play();
-      if (p && p.then) p.then(function () { item.video.pause(); }).catch(function () {});
-      else { try { item.video.pause(); } catch (e) {} }
+      if (p && p.then)
+        p.then(function () {
+          item.video.pause();
+        }).catch(function () {});
+      else {
+        try {
+          item.video.pause();
+        } catch (e) {}
+      }
     }
 
     var primeAll = function () {
       chain.forEach(prime);
-      removeEventListener('touchstart', primeAll);
-      removeEventListener('pointerdown', primeAll);
+      removeEventListener("touchstart", primeAll);
+      removeEventListener("pointerdown", primeAll);
     };
-    addEventListener('touchstart', primeAll, { passive: true, once: true });
-    addEventListener('pointerdown', primeAll, { passive: true, once: true });
+    addEventListener("touchstart", primeAll, { passive: true, once: true });
+    addEventListener("pointerdown", primeAll, { passive: true, once: true });
 
     // ---- scroll → time
     var smoothed = 0;
@@ -444,7 +472,7 @@
 
       chain.forEach(function (item, k) {
         var on = k === idx || (nxt && k === idx + 1 && local > 1 - fadeFrac);
-        item.video.classList.toggle('is-on', !!on && item.painted);
+        item.video.classList.toggle("is-on", !!on && item.painted);
       });
 
       if (cur.video.duration) {
@@ -459,21 +487,25 @@
       var sec = cur.section;
       if (sec !== activeSection) {
         activeSection = sec;
-        copyNodes.forEach(function (n, i) { n.classList.toggle('is-on', i === sec); });
-        dots.forEach(function (b, i) { b.classList.toggle('is-on', i === sec); });
+        copyNodes.forEach(function (n, i) {
+          n.classList.toggle("is-on", i === sec);
+        });
+        dots.forEach(function (b, i) {
+          b.classList.toggle("is-on", i === sec);
+        });
         // A per-section accent must be reverted when the next section doesn't
         // set one, or the override leaks forward and every later section — the
         // CTA included — silently inherits a colour it never asked for.
         var accent = sections[sec] && sections[sec].accent;
-        if (accent) host.style.setProperty('--sw-accent', accent);
-        else host.style.removeProperty('--sw-accent');
+        if (accent) host.style.setProperty("--sw-accent", accent);
+        else host.style.removeProperty("--sw-accent");
       }
 
       // the poster hands over the moment its clip can paint
       sections.forEach(function (s, i) {
         if (!s._poster) return;
-        var owner = chain[idx].section === i && chain[idx].kind === 'section';
-        s._poster.classList.toggle('is-on', owner && !chain[idx].painted);
+        var owner = chain[idx].section === i && chain[idx].kind === "section";
+        s._poster.classList.toggle("is-on", owner && !chain[idx].painted);
       });
 
       hint.style.opacity = smoothed > 0.02 ? 0 : 1;
@@ -486,41 +518,49 @@
       if (!raf) raf = requestAnimationFrame(render);
     }
 
-    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener("scroll", onScroll, { passive: true });
 
     // Mobile URL bars fire resize on every show/hide. Re-laying out there makes
     // the page jump under the user's thumb, so only a width change counts.
     var lastW = innerWidth;
-    addEventListener('resize', function () {
+    addEventListener("resize", function () {
       if (isTouch && innerWidth === lastW) return;
       lastW = innerWidth;
       layout();
       onScroll();
     });
-    addEventListener('orientationchange', function () {
-      setTimeout(function () { layout(); onScroll(); }, 120);
+    addEventListener("orientationchange", function () {
+      setTimeout(function () {
+        layout();
+        onScroll();
+      }, 120);
     });
 
     if (reduced) {
-      sections.forEach(function (s) { if (s._poster) s._poster.classList.add('is-on'); });
-      copyNodes[0].classList.add('is-on');
-      dots[0].classList.add('is-on');
+      sections.forEach(function (s) {
+        if (s._poster) s._poster.classList.add("is-on");
+      });
+      copyNodes[0].classList.add("is-on");
+      dots[0].classList.add("is-on");
     } else {
       load(chain[0]);
       if (chain[1]) load(chain[1]);
     }
 
     onScroll();
-    copyNodes[0].classList.add('is-on');
-    dots[0].classList.add('is-on');
-    if (sections[0] && sections[0]._poster) sections[0]._poster.classList.add('is-on');
+    copyNodes[0].classList.add("is-on");
+    dots[0].classList.add("is-on");
+    if (sections[0] && sections[0]._poster)
+      sections[0]._poster.classList.add("is-on");
 
     return {
       destroy: function () {
-        removeEventListener('scroll', onScroll);
-        chain.forEach(function (i) { if (i.blobUrl) URL.revokeObjectURL(i.blobUrl); });
-        host.innerHTML = '';
-      }
+        removeEventListener("scroll", onScroll);
+        chain.forEach(function (i) {
+          if (i.blobUrl) URL.revokeObjectURL(i.blobUrl);
+        });
+        host.innerHTML = "";
+      },
     };
   }
 

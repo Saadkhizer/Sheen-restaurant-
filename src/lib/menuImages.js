@@ -52,17 +52,16 @@ export const FALLBACK_MENU_IMAGES = {
     "https://images.deliveryhero.io/image/global-menu-service/FP_PK/vendor/wgrb/product/4e064fac-2d7e-43ff-92f7-12d6a70a66d4.jpg?width=600&height=600",
   "limo-soda":
     "https://images.deliveryhero.io/image/global-menu-service/FP_PK/vendor/wgrb/product/179980cf-97e5-424e-bf22-d76c5d443187.jpg?width=600&height=600",
-  "coke":
-    "https://images.deliveryhero.io/image/global-menu-service/FP_PK/vendor/wgrb/product/ba2afc72-3c74-4e8f-ac73-bb16db77acde.jpg?width=600&height=600",
-  "sprite":
+  coke: "https://images.deliveryhero.io/image/global-menu-service/FP_PK/vendor/wgrb/product/ba2afc72-3c74-4e8f-ac73-bb16db77acde.jpg?width=600&height=600",
+  sprite:
     "https://images.deliveryhero.io/image/global-menu-service/FP_PK/vendor/wgrb/product/942da04d-cde2-447c-a155-22cd844f6ec8.jpg?width=600&height=600",
   "garlic-sauce":
     "https://images.deliveryhero.io/image/global-menu-service/FP_PK/vendor/wgrb/product/101250941/b0ff08fb-0746-4909-8c43-da8aaa3fe23c.jpg?width=600&height=600",
   "chili-mayo":
     "https://images.deliveryhero.io/image/global-menu-service/FP_PK/vendor/wgrb/product/101250942/cc043939-57e1-45e5-8e4d-4b090a81bc63.jpg?width=600&height=600",
-  "cheese":
+  cheese:
     "https://images.deliveryhero.io/image/global-menu-service/FP_PK/vendor/wgrb/product/d43b588a-bef1-41fc-856e-a31b70ada633.jpg?width=600&height=600",
-  "jalapeno":
+  jalapeno:
     "https://images.deliveryhero.io/image/global-menu-service/FP_PK/vendor/wgrb/product/3b90d788-528b-450f-9029-1fabe3685ee1.jpg?width=600&height=600",
 
   /* ---- Ice Cream ---- */

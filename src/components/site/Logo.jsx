@@ -5,7 +5,12 @@
    the letters reuse --accent, the glyph is --brand-teal. */
 function SheenGlyph({ className = "" }) {
   return (
-    <svg viewBox="0 0 66 106" className={className} fill="currentColor" aria-hidden="true">
+    <svg
+      viewBox="0 0 66 106"
+      className={className}
+      fill="currentColor"
+      aria-hidden="true"
+    >
       <circle cx="10" cy="16" r="6.5" />
       <circle cx="50" cy="8" r="7" />
       <circle cx="41" cy="18" r="7" />
