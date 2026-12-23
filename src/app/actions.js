@@ -4,7 +4,7 @@ export async function placeOrder() {
   return {
     error: IS_DEMO
       ? "This is a demonstration. Prepare your demo order in the checkout."
-      : "Direct ordering is not connected yet. Please use the restaurant's Foodpanda listing.",
+      : "Orders are sent through WhatsApp at checkout.",
   };
 }
 // Real writes must be implemented through one transactional, idempotent RPC.

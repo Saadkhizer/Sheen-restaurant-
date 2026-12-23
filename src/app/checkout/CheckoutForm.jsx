@@ -1,15 +1,16 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/lib/cart";
-import { IS_DEMO, restaurant } from "@/lib/restaurantData";
+import { IS_DEMO, isOpenAt, restaurant } from "@/lib/restaurantData";
 import { orderTotals, MIN_ORDER_PAISA, rupees } from "@/lib/money";
 import {
   prepareDemoOrder,
   validateCustomer,
   whatsappMessage,
 } from "@/lib/orders/demo";
+import { prepareWhatsAppOrder } from "@/lib/orders/whatsapp"; /* rev25 */
 import Icon from "@/components/site/Icon";
 import CartLines from "@/components/site/CartLines";
 import WhatsAppPreview from "@/components/site/WhatsAppPreview";
@@ -25,6 +26,40 @@ export default function CheckoutForm() {
   const [pending, setPending] = useState(false);
   const [preview, setPreview] = useState(false);
   const [message, setMessage] = useState("");
+  /* rev25: the order handed to WhatsApp, and the reference once it was sent */
+  const [order, setOrder] = useState(null);
+  const [sent, setSent] = useState(null);
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    const check = () => setClosed(!isOpenAt());
+    check();
+    const timer = setInterval(check, 60000);
+    return () => clearInterval(timer);
+  }, []);
+  function sendOnWhatsApp(details) {
+    const prepared = prepareWhatsAppOrder(
+      cart.items,
+      details,
+      cart.catalogue,
+      /* the same order keeps its number if the customer goes back and edits */
+      order?.reference,
+    );
+    if (prepared.errors) return displayErrors(prepared.errors);
+    if (prepared.error) return setError(prepared.error);
+    setErrors({});
+    setError("");
+    setOrder(prepared.order);
+    setMessage(prepared.order.message);
+    setPreview(true);
+    window.open(prepared.order.url, "_blank", "noopener,noreferrer");
+  }
+  function confirmSent() {
+    setPreview(false);
+    setSent(order.reference);
+    cart.complete(order.items.map((line) => line.key));
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+  /* /rev25 */
   const totals = orderTotals(cart.items, fulfilment);
   const belowMinimum = totals.subtotal < MIN_ORDER_PAISA;
   function details() {
@@ -57,9 +92,7 @@ export default function CheckoutForm() {
       return;
     }
     if (!IS_DEMO) {
-      setError(
-        "Direct ordering is not connected. Please use Sheen’s Foodpanda listing.",
-      );
+      sendOnWhatsApp(result.customer); /* rev25 */
       return;
     }
     submitting.current = true;
@@ -100,6 +133,29 @@ export default function CheckoutForm() {
             ? "No order or payment is being sent."
             : "Your saved picks will be here in a moment."}
         </p>
+      </div>
+    );
+  /* rev25: thank-you screen after "I’ve sent it" */
+  if (sent)
+    return (
+      <div className="empty-state order-sent" role="status">
+        <div className="empty-icon">
+          <Icon name="check" size={36} />
+        </div>
+        <h2>Over to Sheen.</h2>
+        <p>
+          Your order is <span className="order-sent-reference">{sent}</span>.
+          Watch WhatsApp for the reply that confirms the time and the total.
+        </p>
+        <p>
+          No reply yet? Call{" "}
+          <a href={"tel:" + restaurant.phone} className="text-link">
+            {restaurant.phoneLabel}
+          </a>
+        </p>
+        <Link href="/menu" className="button button-teal">
+          Back to the menu <Icon name="arrow" />
+        </Link>
       </div>
     );
   if (!cart.items.length)
@@ -148,7 +204,9 @@ export default function CheckoutForm() {
             <p className="field-hint">
               {fulfilment === "takeaway"
                 ? "Collect from " + restaurant.shortAddress + "."
-                : "Delivery details are demonstrated using listing information."}
+                : IS_DEMO
+                  ? "Delivery details are demonstrated using listing information."
+                  : "Sheen confirms the delivery charge and time for your address."}
             </p>
           </section>
           <section className="checkout-panel">
@@ -249,12 +307,12 @@ export default function CheckoutForm() {
           <section className="checkout-panel">
             <h2>
               <span>03</span>
-              {IS_DEMO ? "A preview, not a payment" : "Ordering options"}
+              {IS_DEMO ? "A preview, not a payment" : "How it works"}
             </h2>
             <p className="small muted">
               {IS_DEMO
                 ? "Prepare a demo receipt and explore the WhatsApp handoff. No card details, payment, or real restaurant order."
-                : "Online payment and direct ordering are not connected. You can review your order or continue to Foodpanda."}
+                : "We open WhatsApp with your order written out. You press send, and Sheen replies to confirm the time and the total. You do not pay anything on this website."}
             </p>
           </section>
         </div>
@@ -267,7 +325,13 @@ export default function CheckoutForm() {
               <dd>{rupees(totals.subtotal)}</dd>
             </div>
             <div>
-              <dt>{fulfilment === "delivery" ? "Delivery" : "Takeaway"}</dt>
+              <dt>
+                {fulfilment === "delivery"
+                  ? IS_DEMO
+                    ? "Delivery"
+                    : "Delivery (estimate)"
+                  : "Takeaway"}
+              </dt>
               <dd>
                 {totals.delivery
                   ? rupees(totals.delivery)
@@ -304,27 +368,50 @@ export default function CheckoutForm() {
               Prepare demo order <Icon name="arrow" />
             </button>
           ) : (
-            <a
-              className="button button-orange button-wide"
-              href={restaurant.links.foodpanda}
-              target="_blank"
-              rel="noreferrer"
-            >
-              Order on Foodpanda <Icon name="arrow" />
-            </a>
+            /* rev25: live ordering */
+            <>
+              {closed && (
+                <p className="notice" role="status">
+                  Sheen looks closed right now. You can still send your order,
+                  and they will reply when they open.{" "}
+                  {restaurant.hours.lines
+                    .map((line) => line.days + ", " + line.time)
+                    .join(". ")}
+                  .
+                </p>
+              )}
+              <button
+                type="submit"
+                className="button button-orange button-wide checkout-submit"
+                disabled={belowMinimum}
+              >
+                <Icon name="chat" />
+                Send order on WhatsApp
+              </button>
+              <a
+                className="button button-outline button-wide mt-3"
+                href={restaurant.links.foodpanda}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Order on Foodpanda instead <Icon name="arrow" />
+              </a>
+            </>
           )}
-          <button
-            type="button"
-            className="button button-outline button-wide mt-3"
-            onClick={openPreview}
-          >
-            <Icon name="chat" />
-            Preview WhatsApp order
-          </button>
+          {IS_DEMO && (
+            <button
+              type="button"
+              className="button button-outline button-wide mt-3"
+              onClick={openPreview}
+            >
+              <Icon name="chat" />
+              Preview WhatsApp order
+            </button>
+          )}
           <p className="demo-note">
             {IS_DEMO
               ? "Demo only · Nothing is sent to the restaurant."
-              : "Final availability and price require restaurant confirmation."}
+              : "Sheen confirms availability and the final total on WhatsApp."}
           </p>
         </aside>
       </form>
@@ -332,6 +419,7 @@ export default function CheckoutForm() {
         open={preview}
         onClose={() => setPreview(false)}
         message={message}
+        onSent={IS_DEMO ? undefined : confirmSent}
       />
     </>
   );

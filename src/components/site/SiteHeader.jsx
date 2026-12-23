@@ -108,7 +108,10 @@ export default function SiteHeader() {
             >
               <Icon name="bag" />
               <span className="cart-label">Bag</span>
-              <span className="cart-count">{count}</span>
+              {/* rev26: the key restarts a small "pop" each time the number changes */}
+              <span className="cart-count" key={count} data-filled={count > 0}>
+                {count}
+              </span>
             </button>
             <button
               className="icon-button mobile-menu-trigger"
@@ -168,7 +171,7 @@ export default function SiteHeader() {
           <span>Menu</span>
         </Link>
         <Link href="/menu#deals">
-          <Icon name="spark" />
+          <Icon name="tag" />
           <span>Deals</span>
         </Link>
         <Link href="/#find" onClick={findClick}>

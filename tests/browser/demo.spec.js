@@ -12,7 +12,7 @@ const seed = buildCartLine(
 async function seedCart(page) {
   await page.addInitScript((line) => {
     if (!localStorage.getItem("browser-test-seeded")) {
-      localStorage.setItem("sheen.cart.v2.demo", JSON.stringify([line]));
+      localStorage.setItem("sheen.cart.v2.whatsapp", JSON.stringify([line]));
       localStorage.setItem("browser-test-seeded", "1");
     }
   }, seed);
@@ -28,12 +28,44 @@ async function noOverflow(page) {
     scroll: page.viewportSize().width,
   });
 }
+/* rev25: WhatsApp itself is never opened in a test, so nothing reaches Sheen */
+async function blockWhatsApp(page) {
+  await page.context().route("https://wa.me/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<title>WhatsApp</title>" }),
+  );
+}
+async function sendOrder(page) {
+  const popup = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Send order on WhatsApp" }).click();
+  const chat = await popup;
+  await chat.waitForLoadState("domcontentloaded");
+  const url = new URL(chat.url());
+  await chat.close();
+  return url;
+}
 async function fillCustomer(page) {
   await page.getByLabel("Your name", { exact: true }).fill("Demo Guest");
   await page.getByLabel("Mobile number", { exact: true }).fill("03001234567");
   await page
     .getByLabel("Delivery address", { exact: true })
     .fill("Sample house 10, Sector G");
+}
+/* Visit every photo so that lazy photos load by themselves. Switching them
+   to "eager" from the outside raced with React and failed now and then. */
+async function scrollThrough(page) {
+  await page.waitForLoadState("load");
+  await page.evaluate(async () => {
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 40));
+    for (const image of document.images) {
+      image.scrollIntoView({
+        block: "center",
+        inline: "center",
+        behavior: "instant",
+      });
+      await pause();
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  });
 }
 async function imagesReady(page) {
   await page.evaluate(async () => {
@@ -51,13 +83,12 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await seedCart(page);
+    await blockWhatsApp(page);
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "SHAWARMA",
+      /shawarma/i,
     );
-    await page
-      .locator("img")
-      .evaluateAll((imgs) => imgs.forEach((img) => (img.loading = "eager")));
+    await scrollThrough(page);
     await expect
       .poll(() =>
         page
@@ -72,10 +103,6 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
     await page.screenshot({
       path: testInfo.outputPath("home.png"),
       fullPage: true,
-      animations: "disabled",
-    });
-    await page.locator(".hero").screenshot({
-      path: testInfo.outputPath("hero.png"),
       animations: "disabled",
     });
     await page.goto("/menu");
@@ -120,11 +147,15 @@ for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1920]) {
       fullPage: true,
       animations: "disabled",
     });
-    await page.getByRole("button", { name: "Prepare demo order" }).click();
-    await expect(page).toHaveURL(/\/order\/DEMO-[A-F0-9]{8}$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "PREPARED",
-    );
+    const chat = await sendOrder(page);
+    expect(chat.pathname).toBe("/923122999951");
+    const last = page.getByRole("dialog", { name: "Now press send" });
+    await expect(last).toBeVisible();
+    await noOverflow(page);
+    await last.getByRole("button", { name: "I’ve sent it" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Over to Sheen." }),
+    ).toBeVisible();
     await noOverflow(page);
     await page.screenshot({
       path: testInfo.outputPath("receipt.png"),
@@ -210,7 +241,7 @@ test("search, categories, empty results, keyboard focus, required choices and cu
     page.getByRole("dialog", { name: "Your bag (3)", exact: true }),
   ).toContainText("Extra: Cheese");
 });
-test("validation, WhatsApp preview, takeaway, receipt refresh and old receipt cart safety", async ({
+test("validation, WhatsApp order, takeaway, going back and clearing the bag", async ({
   page,
 }) => {
   const writes = [];
@@ -219,65 +250,73 @@ test("validation, WhatsApp preview, takeaway, receipt refresh and old receipt ca
       writes.push(r.url());
   });
   await seedCart(page);
+  await blockWhatsApp(page);
   await page.goto("/checkout");
-  await page.getByRole("button", { name: "Prepare demo order" }).click();
+  const send = page.getByRole("button", { name: "Send order on WhatsApp" });
+  await send.click();
   await expect(
     page.getByRole("alert").filter({ hasText: "highlighted" }),
   ).toContainText("highlighted");
   await expect(page.getByLabel("Your name", { exact: true })).toBeFocused();
   await fillCustomer(page);
-  await page.getByRole("button", { name: "Preview WhatsApp order" }).click();
-  const preview = page.getByRole("dialog", { name: "Your WhatsApp order" });
-  await expect(preview).toContainText("2 × Formal Sheen");
-  await expect(preview).toContainText("Extra: Cheese");
-  await expect(preview).toContainText("2,097");
-  await expect(preview.locator('a[href*="wa.me"]')).toHaveCount(0);
-  await preview.getByRole("button", { name: "Copy message" }).click();
-  await expect(preview.getByRole("button", { name: "Copied" })).toBeVisible();
+  const first = (await sendOrder(page)).searchParams.get("text");
+  for (const part of [
+    "2 × Formal Sheen",
+    "Extra: Cheese",
+    "Total: Rs 2,097",
+    "Sample house 10, Sector G",
+  ])
+    expect(first).toContain(part);
+  const last = page.getByRole("dialog", { name: "Now press send" });
+  await expect(last).toContainText("2 × Formal Sheen");
+  await last.getByRole("button", { name: "Copy message" }).click();
+  await expect(last.getByRole("button", { name: "Copied" })).toBeVisible();
+
+  // Going back keeps the bag and the details, and the order keeps its number.
   await page.keyboard.press("Escape");
-  await expect(preview).not.toBeVisible();
+  await expect(last).not.toBeVisible();
+  await expect(page.getByLabel("Your name", { exact: true })).toHaveValue(
+    "Demo Guest",
+  );
   await page.getByRole("radio", { name: "Takeaway", exact: true }).check();
   await expect(
     page.getByLabel("Delivery address", { exact: true }),
   ).toHaveCount(0);
   await expect(page.locator(".totals")).toContainText("1,998");
-  await page.getByRole("button", { name: "Prepare demo order" }).click();
-  await expect(page).toHaveURL(/\/order\/DEMO-/);
-  const receipt = page.url();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "PREPARED",
-  );
-  await page.reload();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "PREPARED",
-  );
-  await page.getByRole("button", { name: "Preview next status" }).click();
-  await expect(page.locator('[aria-current="step"]')).toHaveText("Preparing");
-  await page.getByRole("button", { name: "Preview next status" }).click();
-  await expect(page.locator('[aria-current="step"]')).toHaveText(
-    "Ready to collect",
-  );
-  expect(writes).toEqual([]);
-  await page.goto("/menu#sides");
-  await page
-    .locator(".menu-card")
-    .filter({
-      has: page.getByRole("heading", { name: "Plain Fries", exact: true }),
-    })
-    .getByRole("button", { name: /Add/ })
-    .click();
-  await page.goto(receipt);
+  const second = (await sendOrder(page)).searchParams.get("text");
+  expect(second).toContain("Takeaway");
+  expect(second).not.toContain("Sample house");
+  const reference = first.match(/SH-[A-Z0-9]{5}/)[0];
+  expect(second).toContain(reference);
+
+  await last.getByRole("button", { name: "I’ve sent it" }).click();
+  await expect(page.locator(".order-sent")).toContainText(reference);
   await expect(
     page
-      .getByRole("button", { name: "Open cart, 1 items", exact: true })
+      .getByRole("button", { name: "Open cart, 0 items", exact: true })
       .first(),
   ).toBeVisible();
+  expect(writes).toEqual([]);
   await page.goto("/checkout");
-  await page.getByRole("button", { name: "Remove Plain Fries" }).click();
   await expect(
     page.getByRole("heading", { name: "Your bag is still hungry." }),
   ).toBeVisible();
-  await expect(page).toHaveURL("/checkout");
+});
+test("checkout says when Sheen is closed and when it is open", async ({
+  page,
+}) => {
+  await seedCart(page);
+  await page.clock.setFixedTime(new Date("2026-12-24T10:00:00+05:00"));
+  await page.goto("/checkout");
+  await expect(page.getByText("Sheen looks closed right now.")).toBeVisible();
+  await page.clock.setFixedTime(new Date("2026-12-24T20:00:00+05:00"));
+  await page.goto("/checkout");
+  await expect(
+    page.getByRole("button", { name: "Send order on WhatsApp" }),
+  ).toBeVisible();
+  await expect(page.getByText("Sheen looks closed right now.")).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByText("Open now until 2am").first()).toBeVisible();
 });
 test("mobile navigation closes, restores focus, and reduced motion is respected", async ({
   page,
@@ -305,34 +344,52 @@ test("mobile navigation closes, restores focus, and reduced motion is respected"
     ),
   ).toBe("auto");
 });
-test("malformed storage, missing receipt, 404 and demo SEO", async ({
+test("malformed storage, unknown pages and Google basics", async ({
   page,
   request,
 }) => {
   await page.addInitScript(() =>
-    localStorage.setItem("sheen.cart.v2.demo", "{broken"),
+    localStorage.setItem("sheen.cart.v2.whatsapp", "{broken"),
   );
   await page.goto("/checkout");
   await expect(
     page.getByRole("heading", { name: "Your bag is still hungry." }),
   ).toBeVisible();
-  await page.goto("/order/DEMO-00000000");
-  await expect(
-    page.getByRole("heading", { name: "This demo isn’t in this tab." }),
-  ).toBeVisible();
-  const response = await page.goto("/not-a-route");
-  expect(response.status()).toBe(404);
-  await page.goto("/");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
     "content",
     /noindex/,
   );
-  await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(
-    0,
-  );
-  expect(await (await request.get("/robots.txt")).text()).toContain(
-    "Disallow: /",
-  );
+  await page.goto("/order/DEMO-00000000");
+  await expect(
+    page.getByRole("heading", { name: /BACK TO SHEEN/ }),
+  ).toBeVisible();
+  const response = await page.goto("/not-a-route");
+  expect(response.status()).toBe(404);
+  for (const [path, title] of [
+    ["/", /Shawarma in Bahria Enclave, Islamabad/],
+    ["/menu", /Shawarma Menu & Prices/],
+  ]) {
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /^index, follow/,
+    );
+    const canonical = await page
+      .locator('link[rel="canonical"]')
+      .getAttribute("href");
+    expect(canonical).toMatch(/^https:/);
+    const blocks = await page
+      .locator('script[type="application/ld+json"]')
+      .allTextContents();
+    expect(blocks.length).toBe(path === "/" ? 1 : 2);
+    for (const block of blocks) expect(() => JSON.parse(block)).not.toThrow();
+  }
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Allow: /");
+  expect(robots).toMatch(/Sitemap: https:/);
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("/menu<");
   expect((await request.get("/images/sheen-social.jpg")).ok()).toBe(true);
 });
 test("all menu images load locally without CDN or application errors", async ({
@@ -348,9 +405,7 @@ test("all menu images load locally without CDN or application errors", async ({
     if (/deliveryhero|supabase/.test(r.url())) remote.push(r.url());
   });
   await page.goto("/menu");
-  await page
-    .locator("img")
-    .evaluateAll((imgs) => imgs.forEach((img) => (img.loading = "eager")));
+  await scrollThrough(page);
   await expect
     .poll(
       () =>
@@ -366,13 +421,14 @@ test("all menu images load locally without CDN or application errors", async ({
   expect(errors).toEqual([]);
 });
 
-test("image failure uses a branded fallback and blocked storage still permits an in-memory demo", async ({
+test("image failure uses a branded fallback and blocked storage still permits an order", async ({
   page,
 }) => {
   await page.route("**/_next/image?**", (route) =>
     route.fulfill({ status: 404, body: "Test image unavailable" }),
   );
   await page.goto("/menu");
+  await page.locator(".menu-card").first().scrollIntoViewIfNeeded();
   await expect(
     page.locator(".menu-card").first().getByText("Image unavailable"),
   ).toBeVisible();
@@ -399,8 +455,9 @@ test("image failure uses a branded fallback and blocked storage still permits an
   await bag.getByRole("link", { name: "Continue to checkout" }).click();
   await expect(bag).not.toBeVisible();
   await fillCustomer(page);
-  await page.getByRole("button", { name: "Prepare demo order" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "PREPARED",
-  );
+  await blockWhatsApp(page);
+  await sendOrder(page);
+  await expect(
+    page.getByRole("dialog", { name: "Now press send" }),
+  ).toContainText("1 × Formal Sheen");
 });

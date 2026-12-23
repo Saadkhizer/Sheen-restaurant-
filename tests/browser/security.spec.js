@@ -66,11 +66,10 @@ test("header links switch the category while already on the menu", async ({
   page,
 }) => {
   await page.goto("/menu#drinks");
-  await expect(page.locator(".category-chip.active")).toHaveText(
-    "Something to sip",
-  );
+  const chosen = page
+    .getByRole("navigation", { name: "Menu categories" })
+    .getByRole("button", { pressed: true });
+  await expect(chosen).toHaveText("Something to sip");
   await page.locator(".desktop-nav").getByText("Deals").click();
-  await expect(page.locator(".category-chip.active")).toHaveText(
-    "Deals Sheels",
-  );
+  await expect(chosen).toHaveText("Deals Sheels");
 });

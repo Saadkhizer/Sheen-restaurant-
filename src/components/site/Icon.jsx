@@ -49,6 +49,13 @@ export default function Icon({ name, className = "", size = 20, ...props }) {
     spark: (
       <path d="m12 2 2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z" />
     ),
+    /* rev26: price tag for deals, a clearer sign than the old sparkle */
+    tag: (
+      <>
+        <path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9-9-9Z" />
+        <circle cx="8" cy="8" r="1.4" />
+      </>
+    ),
     plus: <path d="M12 5v14M5 12h14" />,
     minus: <path d="M5 12h14" />,
   };

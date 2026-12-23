@@ -14,7 +14,14 @@ export default function SiteFooter() {
             <p>Shawarma. Sides. Your kind of Sheen.</p>
             <span className="footer-location">
               <Icon name="pin" size={16} />
-              {restaurant.shortAddress}
+              {/* rev25: full address and hours, the same on every page and on Google */}
+              {restaurant.address}
+            </span>
+            <span className="footer-location footer-hours">
+              <Icon name="clock" size={16} />
+              {restaurant.hours.lines
+                .map((line) => line.days + " " + line.time)
+                .join(" · ")}
             </span>
           </div>
           <div className="footer-links">
@@ -41,7 +48,9 @@ export default function SiteFooter() {
               Foodpanda ↗
             </a>
             {restaurant.phone && (
-              <a href={"tel:" + restaurant.phone}>Call Sheen</a>
+              <a href={"tel:" + restaurant.phone}>
+                Call {restaurant.phoneLabel}
+              </a>
             )}
             <Link className="button button-orange" href="/menu">
               Let’s order <Icon name="arrow" />

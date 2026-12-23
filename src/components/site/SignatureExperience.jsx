@@ -37,8 +37,8 @@ export default function SignatureExperience({ item }) {
         <div className="signature-media">
           <motion.div
             animate={{
-              rotate: reduce ? 0 : [-2, 0, 2][active],
-              scale: reduce ? 1 : [1, 1.03, 1.05][active],
+              /* rev26: no more tilting, only a slow move closer */
+              scale: reduce ? 1 : [1, 1.04, 1.08][active],
             }}
             transition={{ duration: 0.5 }}
           >
@@ -49,9 +49,6 @@ export default function SignatureExperience({ item }) {
               sizes="(max-width: 767px) 100vw, 50vw"
             />
           </motion.div>
-          <span className="signature-index" aria-hidden="true">
-            0{active + 1} / 03
-          </span>
         </div>
         <div className="signature-copy">
           <p className="eyebrow">Inside the Formal Sheen</p>
@@ -70,7 +67,6 @@ export default function SignatureExperience({ item }) {
                 aria-pressed={active === index}
                 onClick={() => setActive(index)}
               >
-                <span>0{index + 1}</span>
                 {detail.name}
               </button>
             ))}

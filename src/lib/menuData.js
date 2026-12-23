@@ -1,6 +1,7 @@
 /**
- * Foodpanda-derived demonstration catalogue; owner confirmation is pending.
- * Used only in explicit demo mode. Production never falls back to these IDs.
+ * The Sheen menu (prices in paisa: rupees x 100), taken from the Foodpanda listing.
+ * rev25: this is the LIVE menu. Edit names, prices or descriptions here, and set
+ * is_available: false on an item that has run out.
  */
 
 export const LOCAL_MENU = [
@@ -211,7 +212,7 @@ export const LOCAL_MENU = [
         description:
           "Grilled chicken with pickles and jalapenos, garlic sauce and chili mayo on crispy fries",
         price_paisa: 88800,
-        image_url: "/images/gallery/gallery-3-loaded-fries.jpg",
+        image_url: null /* rev26: the old photo had a black bar; uses /images/menu/loaded-fries.webp */,
         is_popular: true,
         sort_order: 16,
       },

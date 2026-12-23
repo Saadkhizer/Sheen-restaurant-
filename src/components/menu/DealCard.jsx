@@ -15,7 +15,6 @@ export default function DealCard({ item, index = 0 }) {
         <span className="eyebrow">
           {DEAL_GROUPS[item.slug] || "Deals Sheels"}
         </span>
-        <span className="deal-number">0{index + 1}</span>
       </div>
       <h3>{item.name}</h3>
       <p>{item.description}</p>

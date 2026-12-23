@@ -64,7 +64,7 @@ export default function MenuExplorer({ categories, degraded }) {
     <div className="menu-page">
       {/* rev22: showcase opens the page. Only on the full menu, not while searching. Rollback: delete this line */}
       {active === "all" && !query && !degraded && <MenuShowcase groups={groups} />}
-      <div className="container">
+      <div className="container" id="full-menu">
         <div className="menu-intro">
           <div>
             <p className="eyebrow">The Sheen menu</p>
@@ -73,7 +73,10 @@ export default function MenuExplorer({ categories, degraded }) {
               <br />
               <span className="orange-text">NEXT FAVOURITE.</span>
             </h1>
-            <p>Shawarmas, sides, something to share. Make it yours.</p>
+            <p>
+              Shawarmas, sides, something to share. Made to order in{" "}
+              {restaurant.locality}, {restaurant.city}.
+            </p>
           </div>
           <div className="menu-service-note">
             <Icon name="bag" size={28} />

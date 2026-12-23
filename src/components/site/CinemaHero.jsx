@@ -11,49 +11,50 @@
    Both files are all-keyframe so seeking while scrolling stays smooth.
 
    • Scroll position -> video.currentTime (smoothed with a little easing)
-   • Big condensed chapter text fades in per shot, HUD counter + progress rail
+   • Big condensed headline changes with each shot
    • Reduced-motion: no scrubbing, poster frame + all copy stacked & readable
    Rollback: in src/app/page.js swap <CinemaHero/> for <BayouHero/> (or
    <ShawarmaStory/>); delete nothing else.
    ========================================================================== */
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 import Link from "next/link";
 import {motion,useReducedMotion,useScroll,useTransform} from "framer-motion";
 import Icon from "./Icon";
+import OpenStatus from "./OpenStatus";
 import s from "./CinemaHero.module.css";
 
-/* rev16: chapter copy — edit freely */
+/* rev26: the first screen now says what this is (shawarma, Bahria Enclave), if
+   Sheen is open, and carries the order button from the first pixel. The film-set
+   labels (01/03 counter, "05 ingredients", "// 02 the cut") are gone. */
 const CHAPTERS=[
- {no:"01",tag:"The wrap",lines:["Open it","up."],copy:"House bread, grilled chicken, pickles, garlic sauce and hummus, every layer in one wrap.",stat:["05","ingredients"]},
- {no:"02",tag:"The cut",lines:["Stacked to","the edge."],copy:"Grilled chicken and pickles packed in tight, juicy in every bite.",stat:["01","wrap, no shortcuts"]},
- {no:"03",tag:"The sauce",lines:["Sauced to","perfection."],copy:"Creamy garlic sauce poured the Sheen way. This is the one you came for.",stat:["01","signature Sheen"],cta:true},
+ {lines:["Big on","shawarma."],copy:"Grilled chicken, pickles, garlic sauce and hummus, wrapped in our house bread."},
+ {lines:["Stacked to","the edge."],copy:"Grilled chicken and pickles packed in tight, all the way to the last bite."},
+ {lines:["Sauced to","perfection."],copy:"Creamy garlic sauce, poured the Sheen way."},
 ];
 const N=CHAPTERS.length;
 
-function Chapter({c,i,p}){
- /* each chapter owns a third of the scroll; fade in/out at its edges */
- const a=i/N,b=(i+1)/N,e=.045;
- const opacity=useTransform(p,[a,a+e,b-e,b],[i===0?1:0,1,1,i===N-1?1:0]);
- const y=useTransform(p,[a,a+e,b-e,b],[i===0?0:34,0,0,i===N-1?0:-34]);
- const events=useTransform(opacity,v=>v>.5?"auto":"none");
- return <motion.div className={s.chapter} style={{opacity,y,pointerEvents:events}} aria-hidden={false}>
-  <p className={s.kicker}><span>//</span> {c.no} · {c.tag}</p>
+/* One headline is always fully visible: it switches with the film shot instead of
+   fading with the scroll, so the screen never rests on an empty headline. */
+function Chapter({c,on}){
+ return <div className={s.chapter} data-on={on} aria-hidden={!on}>
   <p className={s.headline} role="heading" aria-level={2}>
-   <span>{c.lines[0]}</span><span className={s.accent}>{c.lines[1]}</span>
+   <span>{c.lines[0]}</span> <span className={s.accent}>{c.lines[1]}</span>
   </p>
   <p className={s.copy}>{c.copy}</p>
-  <div className={s.row}>
-   <div className={s.stat}><b>{c.stat[0]}</b><span>{c.stat[1]}</span></div>
-   {c.cta&&<Link href="/menu" className={"button "+s.cta}>Order the Formal Sheen <Icon name="arrow" size={17}/></Link>}
-  </div>
- </motion.div>;
+ </div>;
 }
 
-export default function CinemaHero({price}){
+function Actions(){
+ return <div className={s.row}>
+  <Link href="/menu" className={"button "+s.cta}>See the menu <Icon name="arrow" size={17}/></Link>
+  <Link href="/menu#deals" className={"button "+s.ghost}>Deals</Link>
+ </div>;
+}
+
+export default function CinemaHero(){
  const reduce=useReducedMotion();
  const section=useRef(null),video=useRef(null);
  const [ready,setReady]=useState(false);
- const [chapter,setChapter]=useState(0);
  const {scrollYProgress}=useScroll({target:section,offset:["start start","end end"]});
  /* rev17: the next section slides OVER the pinned film during the last ~16% of the scroll,
     so the film itself finishes at 84% of the raw scroll progress */
@@ -84,9 +85,13 @@ export default function CinemaHero({price}){
   return()=>{cancelAnimationFrame(raf);v.removeEventListener("loadedmetadata",onMeta);};
  },[src,reduce,p]);
 
- /* HUD: current chapter number */
- useEffect(()=>p.on("change",v=>setChapter(Math.min(N-1,Math.floor(v*N)))),[p]);
- const rail=useTransform(p,[0,1],["0%","100%"]);
+ /* which headline belongs to the current scroll position. Read straight from the
+    scroll value, so it is also right after a refresh in the middle of the film. */
+ const chapter=useSyncExternalStore(
+  notify=>p.on("change",notify),
+  ()=>Math.min(N-1,Math.floor(p.get()*N)),
+  ()=>0,
+ );
  const hint=useTransform(p,[0,.05],[1,0]);
 
  /* reduced motion: static poster + all copy readable, no scroll hijack */
@@ -96,12 +101,13 @@ export default function CinemaHero({price}){
    {/* eslint-disable-next-line @next/next/no-img-element */}
    <img src="/video/poster.webp" alt="A Sheen shawarma wrap" className={s.staticImg}/>
    <div className={"container "+s.staticCopy}>
-    {CHAPTERS.map(c=><div key={c.no}>
-     <p className={s.kicker}><span>//</span> {c.no} · {c.tag}</p>
-     <p className={s.headline} role="heading" aria-level={2}><span>{c.lines[0]}</span><span className={s.accent}>{c.lines[1]}</span></p>
-     <p className={s.copy}>{c.copy}</p>
-    </div>)}
-    <Link href="/menu" className={"button "+s.cta}>Order the Formal Sheen <Icon name="arrow" size={17}/></Link>
+    <div>
+     <p className={s.kicker}>Shawarma in Bahria Enclave, Islamabad</p>
+     <p className={s.headline} role="heading" aria-level={2}><span>{CHAPTERS[0].lines[0]}</span> <span className={s.accent}>{CHAPTERS[0].lines[1]}</span></p>
+     <p className={s.copy}>{CHAPTERS[0].copy}</p>
+     <Actions/>
+     <OpenStatus className={s.status}/>
+    </div>
    </div>
   </section>;
  }
@@ -116,20 +122,19 @@ export default function CinemaHero({price}){
     <div className={s.shade} aria-hidden="true"/>
    </div>
 
-   {/* HUD */}
-   <div className={"container "+s.hud} aria-hidden="true">
-    <span className={s.hudLeft}>SHWN <i/> Formal Sheen{price?" · "+price:""}</span>
-    <span className={s.hudRight}>{CHAPTERS[chapter].no} <i/> 0{N}</span>
-   </div>
-
-   {/* chapters */}
+   {/* copy: the place, the headline (changes with the film), order buttons, open/closed */}
    <div className={"container "+s.stack}>
-    {CHAPTERS.map((c,i)=><Chapter key={c.no} c={c} i={i} p={p}/>)}
+    <div className={s.block}>
+     <p className={s.kicker}>Shawarma in Bahria Enclave, Islamabad</p>
+     <div className={s.chapters}>
+      {CHAPTERS.map((c,i)=><Chapter key={c.lines[0]} c={c} on={i===chapter}/>)}
+     </div>
+     <Actions/>
+     <OpenStatus className={s.status}/>
+    </div>
    </div>
 
-   {/* scroll cue + progress rail */}
-   <motion.div className={s.cue} style={{opacity:hint}} aria-hidden="true"><span>Scroll</span><i/></motion.div>
-   <div className={s.rail} aria-hidden="true"><motion.span style={{width:rail}}/></div>
+   <motion.div className={s.cue} style={{opacity:hint}} aria-hidden="true"><i/></motion.div>
   </div>
  </section>;
 }

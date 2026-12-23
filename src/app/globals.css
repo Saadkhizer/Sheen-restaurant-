@@ -153,7 +153,7 @@ textarea {
 }
 
 .eyebrow {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -434,7 +434,7 @@ textarea {
   align-items: center;
   gap: 16px;
   margin-top: 40px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -501,7 +501,7 @@ textarea {
   top: 48%;
   writing-mode: vertical-rl;
   transform: rotate(180deg);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.23em;
   font-weight: 700;
   color: var(--brand-teal);
@@ -560,7 +560,7 @@ textarea {
   align-items: center;
   gap: 8px;
   background: var(--surface-cream);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   padding: 9px 14px;
   border-radius: 6px;
@@ -606,7 +606,7 @@ textarea {
 
 .hero-product-caption small {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -630,7 +630,7 @@ textarea {
   justify-content: space-between;
   align-items: center;
   min-height: 53px;
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   font-weight: 600;
 }
@@ -642,7 +642,7 @@ textarea {
   min-height: 44px;
   letter-spacing: 0.04em;
   text-transform: none;
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .hero-bottom-line a span {
@@ -691,7 +691,7 @@ textarea {
 }
 
 .service-grid small {
-  font-size: 10px;
+  font-size: 12px;
   display: block;
   color: var(--brand-teal-soft);
   margin-top: 3px;
@@ -776,7 +776,7 @@ textarea {
   border-radius: 5px;
   background: var(--surface-cream);
   padding: 6px 10px;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -829,7 +829,7 @@ textarea {
   border: 1px solid var(--brand-teal-dark);
   border-radius: 6px;
   padding: 8px 12px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
 }
 
@@ -859,7 +859,7 @@ textarea {
 }
 
 .image-placeholder small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -927,7 +927,7 @@ textarea {
 
 .deal-bottom span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .deal-bottom strong {
@@ -1009,14 +1009,14 @@ textarea {
   flex: 1;
   min-height: 65px;
   text-align: left;
-  font-size: 11px;
+  font-size: 13px;
   padding: 6px 0 12px;
   border-bottom: 3px solid transparent;
 }
 
 .ingredient-tabs button span {
   display: block;
-  font-size: 9px;
+  font-size: 12px;
   margin-bottom: 6px;
   color: var(--brand-teal-soft);
 }
@@ -1110,7 +1110,7 @@ textarea {
 }
 
 .visit-place>span {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.2em;
 }
 
@@ -1142,7 +1142,7 @@ textarea {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  font-size: 11px;
+  font-size: 13px;
   padding-block: 6px;
 }
 
@@ -1155,7 +1155,7 @@ textarea {
 }
 
 .hours-list>p {
-  font-size: 10px;
+  font-size: 12px;
   margin-top: 13px;
   color: var(--text-secondary);
 }
@@ -1190,7 +1190,7 @@ textarea {
   justify-content: space-between;
   gap: 20px;
   padding-block: 17px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -1220,7 +1220,7 @@ textarea {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--brand-teal-soft);
 }
 
@@ -1252,7 +1252,7 @@ textarea {
   display: flex;
   justify-content: space-between;
   gap: 20px;
-  font-size: 9px;
+  font-size: 12px;
   color: var(--brand-teal-soft);
   padding: 25px 0;
   margin-top: 50px;
@@ -1291,7 +1291,7 @@ textarea {
 }
 
 .menu-service-note small {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -1330,7 +1330,7 @@ textarea {
 }
 
 .search-shortcut {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -1374,7 +1374,7 @@ textarea {
 }
 
 .result-count {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
   padding: 24px 0;
 }
@@ -1396,7 +1396,7 @@ textarea {
 }
 
 .category-heading>span {
-  font-size: 10px;
+  font-size: 12px;
   border: 1px solid var(--border-soft);
   border-radius: 50%;
   width: 27px;
@@ -1483,7 +1483,7 @@ textarea {
 
 .sheet-content>.eyebrow {
   color: var(--brand-teal);
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .sheet-title {
@@ -1525,7 +1525,7 @@ textarea {
 
 .optional-label,
 .required-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   margin-left: 8px;
   color: var(--text-secondary);
@@ -1566,7 +1566,7 @@ textarea {
 .option small {
   display: block;
   color: var(--text-secondary);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .option>svg {
@@ -1592,7 +1592,7 @@ textarea {
 
 .extra-option strong {
   margin-left: auto;
-  font-size: 11px;
+  font-size: 13px;
   white-space: nowrap;
 }
 
@@ -1725,7 +1725,7 @@ textarea {
   list-style: none;
   margin: 7px 0;
   padding: 0;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
 }
 
@@ -1756,12 +1756,12 @@ textarea {
 }
 
 .cart-summary>.muted {
-  font-size: 11px;
+  font-size: 13px;
   margin: 7px 0 18px;
 }
 
 .demo-note {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--text-secondary);
   text-align: center;
   margin-top: 12px;
@@ -1787,7 +1787,7 @@ textarea {
 }
 
 .side-suggestion .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
 }
 
 .side-suggestion p {
@@ -1813,7 +1813,7 @@ textarea {
 
 .mobile-drawer-links span {
   font-family: var(--font-body);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--brand-orange-ink);
 }
 
@@ -1884,7 +1884,7 @@ textarea {
 }
 
 .checkout-panel h2 span {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--brand-orange-ink);
   margin-right: 10px;
 }
@@ -1893,6 +1893,10 @@ textarea {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 17px;
+}
+
+.field-grid > .field {
+  margin-top: 0;
 }
 
 .field {
@@ -1941,7 +1945,7 @@ textarea {
 }
 
 .field-hint {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
   margin-top: 8px;
 }
@@ -2077,7 +2081,7 @@ textarea {
 
 .receipt-reference {
   margin-top: 18px;
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 0.08em;
 }
 
@@ -2144,7 +2148,7 @@ textarea {
 }
 
 .simulation p {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
@@ -2158,7 +2162,7 @@ textarea {
 
 .simulation-steps li {
   flex: 1;
-  font-size: 11px;
+  font-size: 13px;
   border-top: 3px solid var(--border-control);
   padding-top: 12px;
   color: var(--text-secondary);
@@ -2224,7 +2228,7 @@ textarea {
   }
 
   .hero-secondary {
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .signature-grid,
@@ -2321,7 +2325,7 @@ textarea {
   }
 
   .hero-copy .eyebrow {
-    font-size: 9px;
+    font-size: 12px;
     margin-bottom: 21px;
   }
 
@@ -2343,7 +2347,7 @@ textarea {
 
   .hero-services {
     margin-top: 22px;
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .hero-visual {
@@ -2384,7 +2388,7 @@ textarea {
   }
 
   .hero-product-caption small {
-    font-size: 8px;
+    font-size: 12px;
   }
 
   .hero-product-caption>span:last-child {
@@ -2392,7 +2396,7 @@ textarea {
   }
 
   .ingredient-label {
-    font-size: 8px;
+    font-size: 12px;
     padding: 7px 10px;
   }
 
@@ -2417,7 +2421,7 @@ textarea {
   }
 
   .hero-bottom-line a {
-    font-size: 9px;
+    font-size: 12px;
     gap: 10px;
   }
 
@@ -2447,7 +2451,7 @@ textarea {
   }
 
   .service-grid small {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .section-heading {
@@ -2495,7 +2499,7 @@ textarea {
   }
 
   .card-body>p {
-    font-size: 11px;
+    font-size: 13px;
     margin-bottom: 17px;
   }
 
@@ -2509,14 +2513,14 @@ textarea {
 
   .add-button {
     min-height: 44px;
-    font-size: 10px;
+    font-size: 12px;
     gap: 10px;
   }
 
   .product-badge {
     top: 10px;
     left: 10px;
-    font-size: 8px;
+    font-size: 12px;
     padding: 5px 8px;
   }
 
@@ -2609,7 +2613,7 @@ textarea {
   .business-note {
     flex-direction: column;
     gap: 7px;
-    font-size: 9px;
+    font-size: 12px;
   }
 
   .footer-top {
@@ -2662,7 +2666,7 @@ textarea {
     justify-content: center;
     flex-direction: column;
     gap: 3px;
-    font-size: 9px;
+    font-size: 12px;
     border-radius: 9px;
   }
 
@@ -2707,7 +2711,7 @@ textarea {
   }
 
   .category-chip {
-    font-size: 11px;
+    font-size: 13px;
     padding-inline: 15px;
   }
 
@@ -2774,7 +2778,7 @@ textarea {
 
   .field-grid {
     grid-template-columns: 1fr;
-    gap: 0;
+    gap: 17px;
   }
 
   .receipt-page {
@@ -2824,7 +2828,7 @@ textarea {
   }
 
   .hero-secondary {
-    font-size: 10px;
+    font-size: 12px;
   }
 
   .picks-grid,
@@ -2881,12 +2885,12 @@ textarea {
 
   .option {
     padding: 11px;
-    font-size: 11px;
+    font-size: 13px;
     gap: 7px;
   }
 
   .extra-option {
-    font-size: 11px;
+    font-size: 13px;
     gap: 8px;
   }
 
@@ -2896,7 +2900,7 @@ textarea {
 
   .footer-links>.button {
     padding-inline: 15px;
-    font-size: 11px;
+    font-size: 13px;
   }
 
   .visit-card {
@@ -3386,9 +3390,126 @@ body {
    (CSS scroll-driven animation; browsers without support just show the cards normally) */
 @supports (animation-timeline:view()){
  @media(prefers-reduced-motion:no-preference){
-  .menu-category .menu-grid>*,.menu-category .deals-grid>*{animation:menuCardRise linear both;animation-timeline:view();animation-range:entry 0% entry 62%}
-  @keyframes menuCardRise{from{opacity:0;translate:0 70px;rotate:2.2deg;scale:.93}to{opacity:1;translate:0 0;rotate:0deg;scale:1}}
+  /* rev26: a short, straight rise. No more tilt and shrink. */
+  .menu-category .menu-grid>*,.menu-category .deals-grid>*{animation:menuCardRise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+  @keyframes menuCardRise{from{opacity:.25;translate:0 34px}to{opacity:1;translate:0 0}}
  }
 }
 .menu-category{padding-bottom:65px}
 /* /rev22 */
+
+/* rev25: footer address/hours can wrap; order-sent screen and closed notice */
+.footer-location {
+  align-items: flex-start;
+  max-width: 340px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.footer-location svg {
+  flex: none;
+  margin-top: 2px;
+}
+.footer-hours {
+  margin-top: 8px;
+}
+.order-sent p {
+  max-width: 440px;
+  font-size: 15px;
+}
+.order-sent-reference {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+/* /rev25 */
+
+/* rev26: a few quiet movements that belong to a restaurant site */
+#full-menu {
+  scroll-margin-top: var(--header-height, 88px);
+}
+.mobile-action-bar > a,
+.mobile-action-bar > button {
+  font-size: 12px;
+}
+.location-section h2 {
+  color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cart-count[data-filled="true"] {
+    animation: bagPop 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes bagPop {
+    from {
+      transform: scale(1.7);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  /* big headings rise from behind their own baseline, photos settle to size */
+  @supports (animation-timeline: view()) {
+    .section-heading h2,
+    .final-cta h2 {
+      animation: headingRise linear both;
+      animation-timeline: view();
+      animation-range: entry 10% entry 90%;
+    }
+    @keyframes headingRise {
+      from {
+        clip-path: inset(0 0 100% 0);
+        translate: 0 38px;
+      }
+      to {
+        clip-path: inset(0 0 -10% 0);
+        translate: 0 0;
+      }
+    }
+    .deal-photo img,
+    .signature-media img {
+      animation: photoSettle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+    @keyframes photoSettle {
+      from {
+        scale: 1.12;
+      }
+      to {
+        scale: 1;
+      }
+    }
+  }
+}
+/* readable body text: descriptions were 12 to 13px */
+.section-heading>div:last-child>p,
+.signature-copy>.signature-description {
+  font-size: 16px;
+  line-height: 1.65;
+}
+.menu-card .card-body>p,
+.deal-card.deal-card>p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.service-grid small {
+  font-size: 14px;
+}
+.service-grid strong {
+  font-size: 15px;
+}
+.footer-links>a:not(.button),
+.footer-top>div:first-child>p,
+.footer-location {
+  font-size: 14px;
+}
+.menu-intro p:not(.eyebrow) {
+  font-size: 16px;
+}
+@media (max-width: 767px) {
+  .section-heading>div:last-child>p {
+    font-size: 15px;
+  }
+  .menu-grid .menu-card .card-body>p {
+    font-size: 13px;
+  }
+}
+/* /rev26 */

@@ -92,9 +92,10 @@ export function readDemoOrder(code) {
     return null;
   }
 }
-export function whatsappMessage(items, customer, totals) {
+/* rev25: optional order reference, so both sides can name the same order */
+export function whatsappMessage(items, customer, totals, reference = null) {
   return [
-    "Sheen Order",
+    "Sheen Order" + (reference ? " " + reference : ""),
     "",
     "Fulfilment: " +
       (customer.fulfilment === "takeaway" ? "Takeaway" : "Delivery"),
@@ -109,7 +110,7 @@ export function whatsappMessage(items, customer, totals) {
     ]),
     "",
     "Subtotal: " + rupees(totals.subtotal),
-    "Delivery: " +
+    (reference ? "Delivery (website estimate): " : "Delivery: ") +
       (totals.delivery ? rupees(totals.delivery) : "No delivery charge"),
     "Total: " + rupees(totals.total),
     ...(customer.fulfilment === "delivery"
@@ -117,7 +118,7 @@ export function whatsappMessage(items, customer, totals) {
       : []),
     ...(customer.notes ? ["Notes: " + customer.notes] : []),
     "",
-    "Please confirm availability and the final total.",
+    "Please confirm availability, delivery and the final total.",
   ].join("\n");
 }
 export function whatsappUrl(message) {

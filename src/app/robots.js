@@ -6,7 +6,7 @@ export default function robots() {
       : {
           userAgent: "*",
           allow: "/",
-          disallow: ["/checkout", "/order/", "/admin", "/login"],
+          disallow: ["/order/", "/admin", "/login"], /* rev25: /checkout carries its own noindex, which Google must be able to read */
         },
     ...(!IS_DEMO ? { sitemap: new URL("/sitemap.xml", siteUrl).href } : {}),
   };

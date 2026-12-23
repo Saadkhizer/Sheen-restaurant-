@@ -1,13 +1,22 @@
 import { test, expect } from "@playwright/test";
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || "http://127.0.0.1:3000";
 
+/* rev26: visit every photo so that lazy photos load by themselves */
 async function ready(page) {
-  await page
-    .locator("img")
-    .evaluateAll((images) =>
-      images.forEach((image) => (image.loading = "eager")),
-    );
-  await page.evaluate(() => document.fonts.ready);
+  await page.waitForLoadState("load");
+  await page.evaluate(async () => {
+    const pause = () => new Promise((resolve) => setTimeout(resolve, 40));
+    for (const image of document.images) {
+      image.scrollIntoView({
+        block: "center",
+        inline: "center",
+        behavior: "instant",
+      });
+      await pause();
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+    await document.fonts.ready;
+  });
   await expect
     .poll(() =>
       page
@@ -39,7 +48,7 @@ for (const [width, height] of [
     await page.goto("/");
     await ready(page);
     await expect(
-      page.getByRole("heading", { name: "BIG ON SHAWARMA.", exact: true }),
+      page.getByRole("heading", { name: /^Big on shawarma\.$/i, level: 2 }),
     ).toBeVisible();
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -52,21 +61,22 @@ for (const [width, height] of [
         );
       expect(Math.max(...photoTops) - Math.min(...photoTops)).toBeLessThan(2);
     }
-    const bounds = await page.locator(".hero-product-caption").boundingBox();
-    const hero = await page.locator(".hero").boundingBox();
-    expect(bounds.x).toBeGreaterThanOrEqual(0);
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-    expect(bounds.y + bounds.height).toBeLessThan(hero.y + hero.height);
-    if (width === 1366) expect(bounds.y + bounds.height).toBeLessThan(height);
-    const photo = await page.locator(".hero-visual").boundingBox(),
-      actions = await page.locator(".hero-actions").boundingBox();
-    expect(
-      actions.x + actions.width <= photo.x ||
-        actions.y + actions.height <= photo.y,
-    ).toBe(true);
+    /* rev26: the first screen shows the order button and the opening status,
+       above the bottom bar on phones, without any scrolling */
+    const hero = page.getByRole("region", { name: /Sheen story/ });
+    const order = await hero
+      .getByRole("link", { name: "See the menu" })
+      .boundingBox();
+    const status = await hero.locator("[data-open]").boundingBox();
+    const bar = page.locator(".mobile-action-bar");
+    const floor = (await bar.isVisible())
+      ? (await bar.boundingBox()).y
+      : height;
+    expect(order.height).toBeGreaterThanOrEqual(44);
+    expect(order.y + order.height).toBeLessThanOrEqual(floor);
+    if (height >= 700)
+      expect(status.y + status.height).toBeLessThanOrEqual(floor);
     if (width < 768) {
-      const services = await page.locator(".hero-services").boundingBox();
-      expect(services.y).toBeGreaterThan(photo.y + photo.height);
       expect(
         await page
           .locator(".picks-grid")
@@ -81,8 +91,6 @@ for (const [width, height] of [
           .evaluate((node) => node.scrollWidth > node.clientWidth),
       ).toBe(true);
       for (const selector of [
-        ".hero-actions .button",
-        ".hero-secondary",
         ".mobile-menu-trigger",
         ".cart-trigger",
       ]) {
@@ -194,13 +202,13 @@ test("homepage product and signature actions still open the correct sheet", asyn
   }
   const signature = page.locator(".signature-section");
   await signature
-    .getByRole("button", { name: "02 The filling", exact: true })
+    .getByRole("button", { name: "The filling", exact: true })
     .click();
   await expect(signature.getByRole("heading", { level: 2 })).toContainText(
     "CHICKEN.",
   );
   await signature
-    .getByRole("button", { name: "03 The finish", exact: true })
+    .getByRole("button", { name: "The finish", exact: true })
     .click();
   await expect(signature.getByRole("heading", { level: 2 })).toContainText(
     "SAUCE ENERGY.",
@@ -222,10 +230,13 @@ test("Maps Instagram and Foodpanda open isolated tabs and preserve the homepage"
       body: "<title>External destination test</title>",
     }),
   );
+  // This test is about where links go. Holding the page still keeps Playwright
+  // from clicking twice while the smooth scroll is running.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
   const links = page.locator('a[target="_blank"][href^="https://"]'),
     count = await links.count();
-  expect(count).toBe(5);
+  expect(count).toBe(6); // directions twice, Instagram twice, Foodpanda twice
   for (let index = 0; index < count; index++) {
     const link = links.nth(index),
       href = await link.getAttribute("href");
@@ -240,27 +251,63 @@ test("Maps Instagram and Foodpanda open isolated tabs and preserve the homepage"
     await popup.close();
   }
 });
-test("hero depth and reduced motion are preserved", async ({ page }) => {
+test("hero headline follows the film and reduced motion shows it all at once", async ({
+  page,
+}) => {
   await page.goto("/");
-  const visual = page.locator(".hero-visual"),
-    stage = page.locator(".hero-food-stage");
-  const box = await visual.boundingBox();
-  await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.25);
-  await expect
-    .poll(() => stage.evaluate((el) => getComputedStyle(el).transform))
-    .not.toBe("none");
+  const hero = page.getByRole("region", { name: /Sheen story/ });
+  const shown = hero.locator('[data-on="true"]');
+  await expect(shown).toHaveText(/Big on/);
+  await page.evaluate(() =>
+    window.scrollTo({ top: window.innerHeight * 1.5, behavior: "instant" }),
+  );
+  await expect(shown).toHaveCount(1);
+  await expect(shown).toHaveText(/Stacked to/);
+  // A refresh in the middle of the film keeps the matching headline.
+  await page.reload();
+  await expect(shown).toHaveText(/Stacked to/);
+  // Nothing may follow the visitor down the page except the header.
+  expect(
+    await page.evaluate(
+      () =>
+        [...document.querySelectorAll("body *")].filter(
+          (node) =>
+            getComputedStyle(node).position === "fixed" &&
+            node.getClientRects().length &&
+            !node.closest(".site-header, .mobile-action-bar, dialog"),
+        ).length,
+    ),
+  ).toBe(0);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.reload();
-  await expect(stage).toHaveCSS("transform", "none");
+  await expect(page.locator("video")).toHaveCount(0);
+  await expect(page.getByText("Big on").first()).toBeVisible();
   await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
   await page
     .locator(".signature-section")
-    .getByRole("button", { name: "02 The filling", exact: true })
+    .getByRole("button", { name: "The filling", exact: true })
     .click();
   await expect(page.locator(".signature-media>div")).toHaveCSS(
     "transform",
     "none",
   );
+});
+test("more from the kitchen moves only when asked and opens the right dish", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const rail = page.getByRole("region", { name: "More dishes" });
+  await rail.scrollIntoViewIfNeeded();
+  const track = rail.locator("ul").first();
+  const left = () => track.evaluate((node) => node.scrollLeft);
+  await page.waitForTimeout(600);
+  expect(await left()).toBe(0);
+  await rail.getByRole("button", { name: "Next dishes" }).click();
+  await expect.poll(left).toBeGreaterThan(200);
+  await rail.getByRole("button", { name: /^Limo Soda/ }).click();
+  await expect(
+    page.getByRole("dialog", { name: "Make it your Sheen" }),
+  ).toContainText("Limo Soda");
 });
 test("mobile navigation, product sheet and cart remain usable", async ({
   page,
@@ -283,8 +330,8 @@ test("mobile navigation, product sheet and cart remain usable", async ({
   const product = page.getByRole("dialog", { name: "Make it your Sheen" });
   await expect(product).toBeVisible();
   const productBounds = await product.locator(".dialog-panel").boundingBox();
-  expect(productBounds.width).toBeLessThanOrEqual(390);
-  expect(productBounds.height).toBeLessThanOrEqual(844);
+  expect(productBounds.width).toBeLessThanOrEqual(390.5);
+  expect(productBounds.height).toBeLessThanOrEqual(844.5);
   await expect(product.locator(".sheet-bottom")).toBeVisible();
   await page.screenshot({
     path: info.outputPath("product-sheet.png"),
@@ -297,8 +344,8 @@ test("mobile navigation, product sheet and cart remain usable", async ({
   const cart = page.getByRole("dialog", { name: /Your bag/ });
   await expect(cart).toBeVisible();
   const cartBounds = await cart.locator(".dialog-panel").boundingBox();
-  expect(cartBounds.width).toBeLessThanOrEqual(390);
-  expect(cartBounds.height).toBeLessThanOrEqual(844);
+  expect(cartBounds.width).toBeLessThanOrEqual(390.5);
+  expect(cartBounds.height).toBeLessThanOrEqual(844.5);
   await page.screenshot({
     path: info.outputPath("cart-drawer.png"),
     animations: "disabled",

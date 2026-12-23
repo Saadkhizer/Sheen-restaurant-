@@ -3,7 +3,7 @@ import { IS_DEMO } from "@/lib/restaurantData";
 export const metadata = {
   title: "Your Order",
   description:
-    "Review your Sheen order, choose delivery or takeaway, and preview the order message.",
+    "Review your Sheen order, choose delivery or takeaway, and send it on WhatsApp.",
   robots: { index: false, follow: false },
 };
 export default function CheckoutPage() {
@@ -19,7 +19,7 @@ export default function CheckoutPage() {
         <p>
           {IS_DEMO
             ? "Try the complete order experience. No payment is collected and no order is sent."
-            : "Review your bag. Direct ordering is not connected yet."}
+            : "Check your bag, add your details, and send the order to Sheen on WhatsApp."}
         </p>
       </div>
       <CheckoutForm />

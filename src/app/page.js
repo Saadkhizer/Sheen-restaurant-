@@ -7,6 +7,7 @@ import { rupees, MIN_ORDER_PAISA, DELIVERY_FEE_PAISA } from "@/lib/money";
 // import HeroVisual from "@/components/site/HeroVisual";
 import SignatureExperience from "@/components/site/SignatureExperience";
 import LocationSection from "@/components/site/LocationSection";
+import FaqSection from "@/components/site/FaqSection"; // rev25: questions people search for
 import Icon from "@/components/site/Icon";
 import MenuCard from "@/components/menu/MenuCard";
 import DealCard from "@/components/menu/DealCard";
@@ -15,10 +16,7 @@ import Reveal from "@/components/motion/Reveal";
 // rev11: ScrollWorld no longer rendered — kept for rollback
 // import ScrollWorld from "@/components/site/ScrollWorld";
 // import {sheenWorldHero} from "@/lib/scrollWorld"; // rev5: mid/late blocks removed
-import ProductCarousel from "@/components/site/ProductCarousel"; // rev6: mid-section product carousel
-import ShawarmaStory from "@/components/site/ShawarmaStory"; // rev11: scroll-driven food story hero (kept for rollback)
-import BayouHero from "@/components/site/BayouHero"; // rev15: colour-block carousel hero (kept for rollback)
-import ScrollCompanion from "@/components/site/ScrollCompanion"; // rev18: the wrap travels down the whole page
+import KitchenRail from "@/components/site/KitchenRail"; // rev26: replaces ProductCarousel
 import CinemaHero from "@/components/site/CinemaHero"; // rev16: scroll-scrubbed cinematic food film hero
 // ===== END ADDED =====
 export const metadata = { alternates: { canonical: "/" } };
@@ -28,17 +26,20 @@ export default async function HomePage() {
   const deals = ["solo-sheen", "double-sawari", "family-sheen"]
     .map((slug) => all.find((item) => item.slug === slug))
     .filter(Boolean);
-  // ===== ADDED (rev6): items for the mid-section product carousel =====
-  // Pulls straight from real menu items that have a photo (name + real price
-  // + image). Attach a photo to any menu item and it shows up here automatically.
-  const carouselItems = all
-    .filter((i) => i.image_url)
-    .map((i) => ({
-      img: i.image /* rev24: the small .webp; image_url pointed at 8 MB PNG originals */,
-      name: i.name,
-      price: rupees(i.price_paisa),
-    }));
-  // ===== END ADDED =====
+  /* rev26: dishes for "More from the kitchen", none of them shown above */
+  const kitchen = [
+    "loaded-fries",
+    "hummus-pita",
+    "puff-potatoes",
+    "saucy-fries",
+    "double-choc-cookie",
+    "mango-velvet",
+    "limo-soda",
+    "death-by-chocolate",
+    "choc-chip-cookie",
+  ]
+    .map((slug) => all.find((item) => item.slug === slug))
+    .filter(Boolean);
   return (
     <div className={styles.page}>
       {/* ===== ADDED (rev 3): scroll-world block 1 of 3 — THE HERO =========
@@ -54,7 +55,7 @@ export default async function HomePage() {
       ===== */}
       {/* rev15: new colour-block hero. Rollback: <ShawarmaStory price={formal ? rupees(formal.price_paisa) : null} /> */}
       {/* rev16: cinematic scroll-film hero. Rollback: <BayouHero price={formal ? rupees(formal.price_paisa) : null} /> */}
-      <CinemaHero price={formal ? rupees(formal.price_paisa) : null} />
+      <CinemaHero />
       {/* ===== END CHANGED (rev11) ===== */}
       {/* ===== END block 1 ===== */}
       {/* ===== REMOVED (rev 3): the old static hero ======================
@@ -74,8 +75,7 @@ export default async function HomePage() {
       ========================================================================= */}
       {/* rev17: everything below the hero slides up OVER the pinned film (curtain). Rollback: delete this wrapper div + the .sheen-cover css block */}
       <div className="sheen-cover">
-        {/* rev18: floating wrap that rides the scroll. Rollback: delete the next line */}
-        <ScrollCompanion />
+        {/* rev26: the round sticker that followed the scroll (ScrollCompanion) is removed */}
       <Reveal>
         <section className="service-strip">
           <div className="container service-grid">
@@ -88,7 +88,7 @@ export default async function HomePage() {
               <Icon name="arrow" size={18} />
             </Link>
             <Link href="/menu#deals">
-              <Icon name="spark" />
+              <Icon name="tag" />
               <span>
                 <strong>Good things come together</strong>
                 <small>Solo, sharing & family deals</small>
@@ -102,7 +102,7 @@ export default async function HomePage() {
                 <small>
                   {IS_DEMO
                     ? "Try the order & WhatsApp preview"
-                    : "Delivery or takeaway"}
+                    : "Send it to Sheen on WhatsApp"}
                 </small>
               </span>
               <Icon name="arrow" size={18} />
@@ -154,6 +154,16 @@ export default async function HomePage() {
           )}
         </div>
       </section>
+      {/* rev26: moved up, right after the picks, so two dark sections never touch */}
+      {/* ===== ADDED: scroll-reveal on the signature (photo) section =====
+      The whole photo section now slides/fades in on scroll (same <Reveal>
+      motion as the rest of the page). The two collage images inside it also
+      float on their own — see SignatureExperience.jsx.
+      ============================================================== */}
+      <Reveal>
+        <SignatureExperience item={formal} />
+      </Reveal>
+      {/* ===== END ADDED ===== */}
       {/* ===== REMOVED (rev 5): mid-page scroll-world block ================
       This inline block sat between the picks and the deals but left a big
       empty band, and no animation was coming through — removed at the
@@ -188,32 +198,11 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
-      {/* ===== ADDED (rev6): modern product carousel in the mid-section ===== */}
-      <ProductCarousel items={carouselItems} />
-      {/* ===== END ADDED (rev6) ===== */}
-      {/* ===== ADDED: scroll-reveal on the signature (photo) section =====
-      The whole photo section now slides/fades in on scroll (same <Reveal>
-      motion as the rest of the page). The two collage images inside it also
-      float on their own — see SignatureExperience.jsx.
-      ============================================================== */}
-      <Reveal>
-        <SignatureExperience item={formal} />
-      </Reveal>
-      {/* ===== END ADDED ===== */}
-      <section className="brand-interlude">
-        <div className="container">
-          <Icon name="spark" size={48} />
-          <p>
-            GOOD FOOD.
-            <br />
-            GOOD COMPANY.
-            <br />
-            <span>THAT’S A SHEEN THING.</span>
-          </p>
-          <Icon name="spark" size={48} />
-        </div>
-      </section>
+      {/* rev26 */}
+      {kitchen.length > 0 && <KitchenRail items={kitchen} />}
+      {/* rev26: the slogan strip is gone; the restaurant itself comes next */}
       <LocationSection />
+      <FaqSection items={all} />
       {/* ===== REMOVED (rev 5): late-page scroll-world block ===============
       Removed together with the mid block so the page below the hero has no
       heavy scroll-video sections (they caused the empty bands). Restore with
@@ -239,7 +228,7 @@ export default async function HomePage() {
         )}
         <span>
           Delivery {rupees(DELIVERY_FEE_PAISA)} · Minimum{" "}
-          {rupees(MIN_ORDER_PAISA)}
+          {rupees(MIN_ORDER_PAISA)} · Final delivery charge confirmed by Sheen
         </span>
       </div>
       </div>{/* /rev17 sheen-cover */}

@@ -1,0 +1,92 @@
+/* rev26: KitchenRail */
+.rail {
+  overflow: hidden;
+}
+.arrows {
+  display: flex;
+  gap: 10px;
+}
+.arrows button {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 1px solid var(--border-control);
+  color: var(--text-primary);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.arrows button:hover:not(:disabled) {
+  background: var(--brand-teal-dark);
+  color: var(--on-teal);
+}
+.arrows button:disabled {
+  opacity: 0.35;
+}
+.back {
+  transform: scaleX(-1);
+}
+.track {
+  --edge: max(24px, calc((100vw - 1240px) / 2));
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 280px;
+  gap: 20px;
+  list-style: none;
+  margin: 0;
+  padding: 4px var(--edge) 12px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: none;
+}
+.track::-webkit-scrollbar {
+  display: none;
+}
+.track li {
+  scroll-snap-align: start;
+}
+.card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 14px 12px;
+  align-items: baseline;
+  width: 100%;
+  text-align: left;
+}
+.card .photo {
+  grid-column: 1 / -1;
+  aspect-ratio: 1;
+  border-radius: var(--radius-card);
+  overflow: hidden;
+}
+.photo img {
+  transition: scale 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.name {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  line-height: 1.1;
+}
+.price {
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .card:hover .photo img {
+    scale: 1.05;
+  }
+}
+@media (max-width: 767px) {
+  .track {
+    --edge: 20px;
+    grid-auto-columns: 66vw;
+    gap: 14px;
+  }
+  .arrows {
+    display: none;
+  }
+}

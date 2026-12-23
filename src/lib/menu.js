@@ -1,10 +1,12 @@
 import "server-only";
 import { DEMO_CATEGORIES, normalizeCategories } from "./catalogue.js";
-import { IS_DEMO } from "./restaurantData.js";
+import { ORDER_MODE } from "./restaurantData.js";
 import { withTimeout } from "./withTimeout.js";
 export async function getMenu() {
-  if (IS_DEMO)
-    return { categories: DEMO_CATEGORIES, degraded: false, mode: "demo" };
+  /* rev25: demo and WhatsApp ordering both use the menu in menuData.js.
+     Supabase is only read in "production" mode, which is switched off. */
+  if (ORDER_MODE !== "production")
+    return { categories: DEMO_CATEGORIES, degraded: false, mode: ORDER_MODE };
   try {
     const { createClient } = await import("./supabase/server.js");
     const supabase = await createClient();
